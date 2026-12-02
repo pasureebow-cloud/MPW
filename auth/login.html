@@ -58,9 +58,10 @@
         }
     </style>
 </head>
-<body class="flex items-center justify-center p-4 sm:p-6">
+<body class="min-h-screen flex flex-col justify-between">
     <div class="bg-grid"></div>
 
+    <div class="flex-1 flex items-center justify-center p-4 sm:p-6">
     <div class="login-shell relative z-10 w-full max-w-4xl bg-white rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-12 border border-white/15">
 
         <!-- Left Brand Panel (Desktop) -->
@@ -163,8 +164,8 @@
                 </div>
 
                 <div class="pt-1">
-                    <button type="submit"
-                        class="btn-login w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl text-sm sm:text-base font-bold text-white">
+                    <button type="submit" id="loginSubmitBtn"
+                        class="btn-login w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl text-sm sm:text-base font-bold text-white disabled:opacity-80 disabled:cursor-not-allowed">
                         <i class="fas fa-sign-in-alt"></i>
                         <span>เข้าสู่ระบบ</span>
                     </button>
@@ -180,6 +181,23 @@
             </form>
         </div>
     </div>
+    </div>
+
+    <!-- Flush Bottom Footer -->
+    <footer class="relative z-10 w-full bg-[#0b1120]/80 text-slate-400 border-t border-white/10 backdrop-blur-md px-4 sm:px-6 py-2">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px]">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+                <span class="font-medium text-slate-200 school-name-text">ระบบบันทึกผลการนิเทศการสอน</span>
+                <span class="text-slate-600">•</span>
+                <span>ระบบนิเทศการสอนอิเล็กทรอนิกส์ &copy; <span id="footer-year"></span></span>
+            </div>
+            <div class="text-[11px] text-slate-400/80">
+                พัฒนาโดยเพจ
+                <a href="https://www.facebook.com/Krunoiedu" target="_blank" rel="noopener noreferrer"
+                    class="text-slate-300/90 hover:text-white hover:underline transition">ครูน้อยสร้างสื่อ</a>
+            </div>
+        </div>
+    </footer>
 
     <script src="../assets/js/config.js"></script>
     <script>
@@ -228,6 +246,8 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            const footerYr = document.getElementById('footer-year');
+            if (footerYr) footerYr.textContent = new Date().getFullYear() + 543;
             if (getSession()) {
                 window.location.href = '../views/dashboard.html';
                 return;
@@ -266,14 +286,27 @@
         });
 
         function handleLogin() {
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const submitBtn = document.getElementById('loginSubmitBtn');
+            const username = usernameInput.value;
+            const password = passwordInput.value;
 
-            Swal.fire({
-                title: 'กำลังตรวจสอบ...',
-                allowOutsideClick: false,
-                didOpen: () => Swal.showLoading()
-            });
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i><span>กำลังตรวจสอบ...</span>';
+            }
+            usernameInput.disabled = true;
+            passwordInput.disabled = true;
+
+            const resetButton = () => {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i><span>เข้าสู่ระบบ</span>';
+                }
+                usernameInput.disabled = false;
+                passwordInput.disabled = false;
+            };
 
             callGAS('login', {
                 method: 'POST',
@@ -285,19 +318,20 @@
                     Object.keys(localStorage).forEach(key => { if (key.startsWith('gas_cache_')) localStorage.removeItem(key); });
 
                     saveSession(data.user);
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'เข้าสู่ระบบสำเร็จ',
-                        showConfirmButton: false,
-                        timer: 1500
-                    }).then(() => {
+                    if (submitBtn) {
+                        submitBtn.style.background = 'linear-gradient(135deg, #059669 0%, #10b981 100%)';
+                        submitBtn.innerHTML = '<i class="fas fa-check-circle"></i><span>เข้าสู่ระบบสำเร็จ...</span>';
+                    }
+                    setTimeout(() => {
                         window.location.href = '../views/dashboard.html';
-                    });
+                    }, 450);
                 } else {
+                    resetButton();
                     Swal.fire('ข้อผิดพลาด', data.message || 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง', 'error');
                 }
             })
             .catch(err => {
+                resetButton();
                 Swal.fire('ข้อผิดพลาด', err.message || 'ไม่สามารถเชื่อมต่อระบบได้ คีย์หลังบ้านไม่ถูกต้อง', 'error');
             });
         }

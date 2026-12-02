@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
     <link rel="manifest" href="../assets/manifest.json">
     <link rel="apple-touch-icon" href="../assets/img/app-icon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ระบบบันทึกการนิเทศการสอน</title>
-    <link rel="icon" id="school-logo-favicon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+    <link rel="icon" id="school-logo-favicon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
 
     <!-- Configuration & Session Helper -->
     <script src="../assets/js/config.js"></script>
@@ -14,7 +16,7 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="../assets/js/tailwind.config.js"></script>
-    
+
     <!-- Pass User Role to JavaScript and Setup Global Helpers -->
     <script>
         // ตรวจสอบและดึงข้อมูลเซสชันความปลอดภัยหน้าบ้าน
@@ -30,7 +32,7 @@
         // XSS Prevention Helper
         function escapeHTML(str) {
             if (str === null || str === undefined) return '';
-            return String(str).replace(/[&<>'"]/g, 
+            return String(str).replace(/[&<>'"]/g,
                 tag => ({
                     '&': '&amp;',
                     '<': '&lt;',
@@ -47,7 +49,7 @@
             if (typeof dateStr === 'string' && (dateStr.includes('ม.ค.') || dateStr.includes('มกราคม') || dateStr.includes('พ.ศ.'))) {
                 return dateStr;
             }
-            
+
             let date;
             if (typeof dateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) {
                 const [y, m, d] = dateStr.trim().split('-').map(Number);
@@ -55,14 +57,14 @@
             } else {
                 date = new Date(dateStr);
             }
-            
+
             if (isNaN(date.getTime())) return dateStr;
 
             const thaiMonthsFull = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
             const day = date.getDate();
             const month = thaiMonthsFull[date.getMonth()];
             const year = date.getFullYear() + 543;
-            
+
             return `${day} ${month} ${year}`;
         }
 
@@ -72,7 +74,7 @@
             if (typeof dateStr === 'string' && dateStr.includes('พ.ศ.')) {
                 return dateStr;
             }
-            
+
             let date;
             if (typeof dateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) {
                 const [y, m, d] = dateStr.trim().split('-').map(Number);
@@ -80,7 +82,7 @@
             } else {
                 date = new Date(dateStr);
             }
-            
+
             if (isNaN(date.getTime())) return dateStr;
 
             const thaiMonthsFull = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
@@ -90,7 +92,7 @@
             const hours = String(date.getHours()).padStart(2, '0');
             const minutes = String(date.getMinutes()).padStart(2, '0');
             const seconds = String(date.getSeconds()).padStart(2, '0');
-            
+
             return `${day} ${month} ${year} ${hours}:${minutes}:${seconds} น.`;
         }
 
@@ -115,7 +117,7 @@
 
         // Global Fetch Interceptor to Route local PHP API requests to Google Apps Script Web App
         const originalFetch = window.fetch;
-        window.fetch = function() {
+        window.fetch = function () {
             let [resource, config] = arguments;
             if (typeof resource === 'string' && resource.includes('../api/')) {
                 if (!GAS_API_URL) {
@@ -165,7 +167,7 @@
 
                 const clientIp = sessionStorage.getItem('client_ip') || 'GAS_API';
                 const userAgent = navigator.userAgent;
-                
+
                 // ดึง session_token ของผู้ใช้
                 let sessionToken = '';
                 const sessionStr = localStorage.getItem('user_session');
@@ -175,7 +177,7 @@
                         if (sessionObj && sessionObj.session_token) {
                             sessionToken = sessionObj.session_token;
                         }
-                    } catch (e) {}
+                    } catch (e) { }
                 }
 
                 let gasUrl = `${GAS_API_URL}?action=${gasAction}&session_token=${encodeURIComponent(sessionToken)}&client_ip=${encodeURIComponent(clientIp)}&user_agent=${encodeURIComponent(userAgent)}`;
@@ -186,7 +188,7 @@
                 });
 
                 const gasConfig = config || {};
-                
+
                 // เพื่อหลีกเลี่ยง preflight CORS สำหรับคำสั่ง POST บน GAS
                 if (!gasConfig.headers) gasConfig.headers = {};
                 gasConfig.headers['Content-Type'] = 'text/plain;charset=utf-8';
@@ -213,11 +215,11 @@
                                             storage.setItem(cacheKey, text);
                                             storage.setItem(cacheKey + '_time', Date.now().toString());
                                         }
-                                    } catch(e) {}
-                                }).catch(()=>{});
+                                    } catch (e) { }
+                                }).catch(() => { });
                             }
-                        }).catch(()=>{});
-                        return Promise.resolve(new Response(cachedStr, { status: 200, headers: { 'Content-Type': 'application/json' }}));
+                        }).catch(() => { });
+                        return Promise.resolve(new Response(cachedStr, { status: 200, headers: { 'Content-Type': 'application/json' } }));
                     }
                 } else if (!isGetRequest) {
                     // หากมีการเขียน/แก้ไขข้อมูล ให้ล้าง Cache ทั้งหมดเพื่อให้ข้อมูลอัปเดต
@@ -240,7 +242,7 @@
                     cloneForAuth.text().then(text => {
                         try {
                             const parsed = JSON.parse(text);
-                            
+
                             // ตรวจสอบเซสชันหมดอายุ หรือ ปฏิเสธสิทธิ์การเข้าถึง
                             if (parsed && parsed.success === false && (parsed.status === 401 || (parsed.message && (parsed.message.includes('เซสชัน') || parsed.message.includes('หมดอายุ') || parsed.message.includes('สิทธิ์การเข้าถึง'))))) {
                                 Swal.fire({
@@ -257,7 +259,7 @@
                                 storage.setItem(cacheKey, text);
                                 storage.setItem(cacheKey + '_time', Date.now());
                             }
-                        } catch(e) {
+                        } catch (e) {
                             console.warn('JSON parsing failed on response check', e);
                         }
                     }).catch(e => console.warn('Failed to clone response for checking', e));
@@ -284,11 +286,13 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts: TH Sarabun -->
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
     <!-- Custom CSS -->
     <link rel="stylesheet" href="../assets/css/style.css">
 </head>
+
 <body class="font-sans text-gray-800 antialiased min-h-screen mesh-bg flex overflow-hidden">
 
     <!-- Sidebar Placeholder -->
@@ -296,20 +300,25 @@
 
 
     <!-- Overlay -->
-    <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-60 z-30 hidden md:hidden backdrop-blur-sm transition-opacity" onclick="toggleSidebar()"></div>
+    <div id="sidebar-overlay"
+        class="fixed inset-0 bg-black bg-opacity-60 z-30 hidden md:hidden backdrop-blur-sm transition-opacity"
+        onclick="toggleSidebar()"></div>
 
     <!-- Main Content wrapper -->
     <div class="flex-1 flex flex-col h-screen overflow-hidden w-full transition-all duration-300 relative">
-        
+
         <!-- Top Header -->
         <header class="floating-header z-20 flex justify-between items-center px-4 md:px-8 py-3">
             <div class="flex items-center">
-                <button class="text-school hover:text-blue-900 focus:outline-none mr-4 transition transform hover:scale-110" onclick="toggleSidebar()">
+                <button
+                    class="text-school hover:text-blue-900 focus:outline-none mr-4 transition transform hover:scale-110"
+                    onclick="toggleSidebar()">
                     <i class="fas fa-bars text-2xl"></i>
                 </button>
                 <h2 class="text-xl font-bold text-gray-800">ระบบนิเทศการสอน</h2>
             </div>
-            <div class="h-10 w-10 rounded-full bg-blue-100/80 border border-blue-200 flex items-center justify-center text-school font-bold shadow-sm backdrop-blur-sm">
+            <div
+                class="h-10 w-10 rounded-full bg-blue-100/80 border border-blue-200 flex items-center justify-center text-school font-bold shadow-sm backdrop-blur-sm">
                 <i class="fas fa-user"></i>
             </div>
         </header>
@@ -317,10 +326,13 @@
         <!-- View content -->
         <main class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 relative">
 
-        <div id="views-container" class="main-content-wrapper p-6 min-h-[calc(100vh-140px)]">
-            <!-- Dynamic subviews loaded here -->
-        </div>
+            <div id="views-container" class="main-content-wrapper p-6 min-h-[calc(100vh-170px)]">
+                <!-- Dynamic subviews loaded here -->
+            </div>
         </main>
+
+        <!-- Flush Bottom Footer -->
+        <div id="footer-placeholder" class="shrink-0 z-20"></div>
     </div>
 
     <!-- Modals Placeholder -->
@@ -339,47 +351,47 @@
                 this.currentPage = 1;
                 this.renderRowCallback = options.renderRow;
                 this.filterCallback = options.filter || ((items) => items);
-                
+
                 // แปลงเครื่องหมายยีดกลางเป็นขีดล่างเพื่อใช้เป็นชื่อตัวแปรที่ถูกต้อง
                 this.instanceName = this.tableBodyId.replace(/-/g, '_') + 'Paginator';
                 window[this.instanceName] = this;
-                
+
                 this.setupElements();
             }
-            
+
             setupElements() {
                 this.tbody = document.getElementById(this.tableBodyId);
                 this.pagContainer = document.getElementById(this.paginationContainerId);
             }
-            
+
             setData(items) {
                 this.rawItems = items || [];
                 this.applyFilter();
             }
-            
+
             applyFilter() {
                 this.filteredItems = this.filterCallback(this.rawItems);
                 this.currentPage = 1;
                 this.render();
             }
-            
+
             render() {
                 if (!this.tbody) this.setupElements();
                 if (!this.tbody) return;
-                
+
                 this.tbody.innerHTML = '';
-                
+
                 if (this.filteredItems.length === 0) {
                     const colspan = this.tbody.closest('table').querySelectorAll('thead th').length || 6;
                     this.tbody.innerHTML = `<tr><td colspan="${colspan}" class="text-center py-8 text-gray-500">ไม่พบข้อมูลที่ตรงกับเงื่อนไข</td></tr>`;
                     if (this.pagContainer) this.pagContainer.innerHTML = '';
                     return;
                 }
-                
+
                 const start = (this.currentPage - 1) * this.pageSize;
                 const end = start + this.pageSize;
                 const pageItems = this.filteredItems.slice(start, end);
-                
+
                 pageItems.forEach((item, index) => {
                     const actualIndex = start + index;
                     const trHtml = this.renderRowCallback(item, actualIndex);
@@ -387,25 +399,25 @@
                         this.tbody.insertAdjacentHTML('beforeend', trHtml);
                     }
                 });
-                
+
                 this.renderPagination();
             }
-            
+
             renderPagination() {
                 if (!this.pagContainer) return;
                 this.pagContainer.innerHTML = '';
-                
+
                 const totalPages = Math.ceil(this.filteredItems.length / this.pageSize);
                 if (totalPages <= 1) return;
-                
+
                 const wrapper = document.createElement('div');
                 wrapper.className = 'flex justify-between items-center px-4 py-3 bg-white border-t border-gray-200 sm:px-6 w-full mt-4 rounded-b-lg';
-                
+
                 const startItem = (this.currentPage - 1) * this.pageSize + 1;
                 const endItem = Math.min(this.currentPage * this.pageSize, this.filteredItems.length);
-                
+
                 let paginationButtons = '';
-                
+
                 // Prev button
                 const prevDisabled = this.currentPage === 1 ? 'disabled class="opacity-50 cursor-not-allowed text-gray-400 px-3 py-2 border border-gray-300 rounded-l-md bg-white"' : 'class="relative inline-flex items-center px-3 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"';
                 paginationButtons += `
@@ -413,7 +425,7 @@
                         <i class="fas fa-chevron-left"></i>
                     </button>
                 `;
-                
+
                 // Page numbers (with ellipsis truncation)
                 const maxVisiblePages = 5;
                 let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
@@ -432,8 +444,8 @@
                 }
 
                 for (let i = startPage; i <= endPage; i++) {
-                    const activeClass = i === this.currentPage 
-                        ? 'z-10 bg-blue-50 border-blue-500 text-blue-600' 
+                    const activeClass = i === this.currentPage
+                        ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
                         : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50';
                     paginationButtons += `
                         <button onclick="window['${this.instanceName}'].setPage(${i})" class="relative inline-flex items-center px-4 py-2 border text-sm font-medium ${activeClass}">
@@ -448,7 +460,7 @@
                     }
                     paginationButtons += `<button onclick="window['${this.instanceName}'].setPage(${totalPages})" class="relative inline-flex items-center px-4 py-2 border text-sm font-medium bg-white border-gray-300 text-gray-500 hover:bg-gray-50">${totalPages}</button>`;
                 }
-                
+
                 // Next button
                 const nextDisabled = this.currentPage === totalPages ? 'disabled class="opacity-50 cursor-not-allowed text-gray-400 px-3 py-2 border border-gray-300 rounded-r-md bg-white"' : 'class="relative inline-flex items-center px-3 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"';
                 paginationButtons += `
@@ -456,7 +468,7 @@
                         <i class="fas fa-chevron-right"></i>
                     </button>
                 `;
-                
+
                 wrapper.innerHTML = `
                     <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between w-full">
                         <div>
@@ -471,15 +483,15 @@
                         </div>
                     </div>
                 `;
-                
+
                 this.pagContainer.appendChild(wrapper);
             }
-            
+
             setPage(page) {
                 this.currentPage = page;
                 this.render();
             }
-            
+
             setPageSize(size) {
                 this.pageSize = parseInt(size, 10);
                 this.currentPage = 1;
@@ -487,7 +499,7 @@
             }
         }
 
-// ================= Global State & Auth =================
+        // ================= Global State & Auth =================
         let configData = { items: [] };
         let signTeacher, signObserver;
         let signDirectorSetting = null, signDeputyDirectorSetting = null, signDirectorModal = null, signMyExecSig = null;
@@ -890,18 +902,18 @@
                     clear_signature: clearDirectorModalFlag && !signData
                 })
             })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    hideDirectorSignModal();
-                    Swal.fire('สำเร็จ', res.message || 'บันทึกการลงนามผู้บริหารเรียบร้อยแล้ว', 'success');
-                    loadReportData();
-                    if (typeof loadDashboardStats === 'function') loadDashboardStats();
-                } else {
-                    Swal.fire('ข้อผิดพลาด', res.message || 'ไม่สามารถบันทึกข้อมูลได้', 'error');
-                }
-            })
-            .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                .then(res => res.json())
+                .then(res => {
+                    if (res.success) {
+                        hideDirectorSignModal();
+                        Swal.fire('สำเร็จ', res.message || 'บันทึกการลงนามผู้บริหารเรียบร้อยแล้ว', 'success');
+                        loadReportData();
+                        if (typeof loadDashboardStats === 'function') loadDashboardStats();
+                    } else {
+                        Swal.fire('ข้อผิดพลาด', res.message || 'ไม่สามารถบันทึกข้อมูลได้', 'error');
+                    }
+                })
+                .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
         }
 
         function openExecutiveSummaryPreview() {
@@ -985,23 +997,23 @@
                     clear_signature: clearMyExecSigFlag && !sigData
                 })
             })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    const newUrl = (res.data && res.data.url) ? res.data.url : '';
-                    if (targetRole === 'deputy_director') {
-                        window.savedDeputyDirectorSignature = newUrl;
+                .then(res => res.json())
+                .then(res => {
+                    if (res.success) {
+                        const newUrl = (res.data && res.data.url) ? res.data.url : '';
+                        if (targetRole === 'deputy_director') {
+                            window.savedDeputyDirectorSignature = newUrl;
+                        } else {
+                            window.savedDirectorSignature = newUrl;
+                        }
+                        hideMyExecutiveSignatureModal();
+                        Swal.fire('สำเร็จ', res.message || 'บันทึกลายเซ็นเรียบร้อยแล้ว', 'success');
+                        if (typeof loadGeneralSettings === 'function') loadGeneralSettings();
                     } else {
-                        window.savedDirectorSignature = newUrl;
+                        Swal.fire('ข้อผิดพลาด', res.message || 'ไม่สามารถบันทึกลายเซ็นได้', 'error');
                     }
-                    hideMyExecutiveSignatureModal();
-                    Swal.fire('สำเร็จ', res.message || 'บันทึกลายเซ็นเรียบร้อยแล้ว', 'success');
-                    if (typeof loadGeneralSettings === 'function') loadGeneralSettings();
-                } else {
-                    Swal.fire('ข้อผิดพลาด', res.message || 'ไม่สามารถบันทึกลายเซ็นได้', 'error');
-                }
-            })
-            .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                })
+                .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
         }
 
         const toBase64 = file => new Promise((resolve, reject) => {
@@ -1085,7 +1097,7 @@
 
         // ================= Initialization =================
         let globalTemplates = [];
-        
+
         // ==========================================
         // Evaluation Criteria Editor Logic
         // ==========================================
@@ -1094,18 +1106,18 @@
         function renderCriteriaEditor() {
             const tbody = document.getElementById('criteria-table-body');
             if (!tbody) return;
-            
+
             if (criteriaData.length === 0 && window.evaluationCriteria) {
                 criteriaData = window.evaluationCriteria;
             }
-            
+
             tbody.innerHTML = '';
-            
+
             if (criteriaData.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-gray-500">ไม่มีข้อมูลเกณฑ์ กรุณาเพิ่มเกณฑ์ใหม่</td></tr>';
                 return;
             }
-            
+
             const colorOptions = [
                 { val: 'green', label: 'เขียว (ยอดเยี่ยม / ดีเลิศ)' },
                 { val: 'blue', label: 'น้ำเงิน (ดี)' },
@@ -1113,16 +1125,16 @@
                 { val: 'orange', label: 'ส้ม (ควรพัฒนา)' },
                 { val: 'red', label: 'แดง (ไม่ผ่าน)' }
             ];
-            
+
             criteriaData.forEach((item, index) => {
                 const tr = document.createElement('tr');
-                
+
                 let colorSelect = '<select class="w-full border-gray-300 rounded p-1 text-sm" onchange="updateCriteria(' + index + ', \'color\', this.value)">';
                 colorOptions.forEach(opt => {
                     colorSelect += `<option value="${opt.val}" ${item.color === opt.val ? 'selected' : ''}>${opt.label}</option>`;
                 });
                 colorSelect += '</select>';
-                
+
                 tr.innerHTML = `
                     <td class="px-4 py-2"><input type="text" value="${item.name}" onchange="updateCriteria(${index}, 'name', this.value)" class="w-full border-gray-300 rounded p-1 text-sm"></td>
                     <td class="px-4 py-2"><input type="number" value="${item.min}" onchange="updateCriteria(${index}, 'min', this.value)" class="w-full border-gray-300 rounded p-1 text-sm text-center" min="0" max="100"></td>
@@ -1134,7 +1146,7 @@
                 `;
                 tbody.appendChild(tr);
             });
-            
+
             criteriaData.sort((a, b) => b.max - a.max);
             window.evaluationCriteria = criteriaData;
         }
@@ -1157,21 +1169,21 @@
 
         function saveCriteriaConfig() {
             Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            
+
             fetch('../api/settings.php?action=save_criteria', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ evaluation_criteria: criteriaData })
             })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    Swal.fire('สำเร็จ', res.message, 'success');
-                } else {
-                    Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                }
-            })
-            .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                .then(res => res.json())
+                .then(res => {
+                    if (res.success) {
+                        Swal.fire('สำเร็จ', res.message, 'success');
+                    } else {
+                        Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                    }
+                })
+                .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
         }
         window.addEventListener('popstate', (e) => {
             if (e.state && e.state.page) {
@@ -1191,24 +1203,31 @@
                 // โหลด Sidebar
                 const sidebarHtml = await fetch('sidebar.html' + viewBust, fetchOpts).then(r => r.text());
                 document.getElementById('sidebar-placeholder').innerHTML = sidebarHtml;
-                
+
                 // โหลด Modals
                 const modalsHtml = await fetch('modals.html' + viewBust, fetchOpts).then(r => r.text());
                 document.getElementById('modals-placeholder').innerHTML = modalsHtml;
-                
+
                 // โหลด Sub-views ทั้งหมด
                 const viewsList = [
-                    'home.html', 'settings.html', 'form.html', 'edit_form.html', 
-                    'supervision_list.html', 'report.html', 'analytics.html', 
+                    'home.html', 'settings.html', 'form.html', 'edit_form.html',
+                    'supervision_list.html', 'report.html', 'analytics.html',
                     'assignments.html', 'users.html', 'logs.html'
                 ];
-                
+
+                // โหลด Footer ชิดขอบล่าง
+                const footerPlaceholder = document.getElementById('footer-placeholder');
+                if (footerPlaceholder) {
+                    const footerHtml = await fetch('footer.html' + viewBust, fetchOpts).then(r => r.text());
+                    footerPlaceholder.innerHTML = footerHtml;
+                }
+
                 const viewsContainer = document.getElementById('views-container');
                 for (const file of viewsList) {
                     const html = await fetch(file + viewBust, fetchOpts).then(r => r.text());
                     const temp = document.createElement('div');
                     temp.innerHTML = html;
-                    
+
                     // เรียกรันแท็ก <script> ที่อยู่ภายใน Sub-view ที่ถูกโหลด
                     const scripts = temp.querySelectorAll('script');
                     scripts.forEach(s => {
@@ -1221,12 +1240,12 @@
                         document.body.appendChild(newScript);
                         s.remove();
                     });
-                    
+
                     while (temp.firstChild) {
                         viewsContainer.appendChild(temp.firstChild);
                     }
                 }
-                
+
                 // ตั้งค่ารายละเอียดทั่วไปบน Sidebar
                 const nameEl = document.getElementById('sidebar-user-name');
                 const roleTextEl = document.getElementById('role-text');
@@ -1239,7 +1258,7 @@
                 };
                 if (nameEl) nameEl.textContent = window.userDisplayName || window.userUsername;
                 if (roleTextEl) roleTextEl.textContent = roleLabelMap[window.userRole] || window.userRole;
-                
+
                 if (isExecutiveUser()) {
                     const execSec = document.getElementById('sidebar-executive-section');
                     if (execSec) execSec.classList.remove('hidden');
@@ -1248,12 +1267,15 @@
                     const adminSec = document.getElementById('sidebar-admin-section');
                     if (adminSec) adminSec.classList.remove('hidden');
                 }
-                
+
                 // ตั้งชื่อกับภาพผู้นิเทศในช่องกรอกของ Form โดยใช้รายละเอียดจาก session
                 const fObserverInput = document.getElementById('f_observer');
                 const fObserverPosInput = document.getElementById('f_observer_pos');
                 if (fObserverInput) fObserverInput.value = window.userDisplayName || window.userUsername;
                 if (fObserverPosInput) fObserverPosInput.value = window.userPosition || '-';
+
+                const footerYrEl = document.getElementById('footer-year');
+                if (footerYrEl) footerYrEl.textContent = new Date().getFullYear() + 543;
 
                 // โหลดข้อมูลโรงเรียน
                 if (GAS_API_URL && typeof callGAS === 'function') {
@@ -1267,13 +1289,16 @@
                             if (data.school_name) {
                                 const nameText = document.getElementById('sidebar-school-name');
                                 if (nameText) nameText.textContent = data.school_name;
+                                document.querySelectorAll('.footer-school-name').forEach(el => {
+                                    el.textContent = data.school_name;
+                                });
                                 document.title = "ระบบนิเทศการสอน - " + data.school_name;
                             }
                             if (data.school_logo) {
                                 const logoImg = document.getElementById('sidebar-school-logo');
                                 const defaultLogo = document.getElementById('sidebar-default-logo');
                                 const favicon = document.getElementById('school-logo-favicon');
-                                
+
                                 if (logoImg) {
                                     setDriveImageWithFallback(logoImg, data.school_logo);
                                 }
@@ -1285,7 +1310,7 @@
                         console.warn("[loadComponents] ไม่สามารถโหลดการตั้งค่าโรงเรียนได้:", e.message);
                     }
                 }
-                
+
             } catch (err) {
                 console.error("ล้มเหลวในการโหลดคอมโพเนนต์:", err);
             }
@@ -1293,7 +1318,7 @@
 
         async function initializeDashboard() {
             await loadComponents();
-            
+
             const urlParams = new URLSearchParams(window.location.search);
             const queryPage = urlParams.get('page');
             const path = window.location.pathname;
@@ -1315,7 +1340,7 @@
             } else {
                 performSwitch('home');
             }
-            
+
             loadConfig();
             loadTemplatesList();
 
@@ -1394,12 +1419,12 @@
                 .then(res => {
                     if (res.success) {
                         const elSchool = document.getElementById('setting_school_name');
-                        if(elSchool) elSchool.value = res.data.school_name || '';
+                        if (elSchool) elSchool.value = res.data.school_name || '';
                         const elDir = document.getElementById('setting_director_name');
-                        if(elDir) elDir.value = res.data.director_name || '';
+                        if (elDir) elDir.value = res.data.director_name || '';
                         const elDep = document.getElementById('setting_deputy_director_name');
-                        if(elDep) elDep.value = res.data.deputy_director_name || '';
-                        
+                        if (elDep) elDep.value = res.data.deputy_director_name || '';
+
                         window.savedSchoolLogo = res.data.school_logo || '';
                         const elLogo = document.getElementById('current_logo');
                         const elLogoPlaceholder = document.getElementById('current_logo_placeholder');
@@ -1463,6 +1488,7 @@
                 overlay.classList.toggle('hidden');
             } else {
                 sidebar.classList.toggle('md:-ml-72');
+                sidebar.classList.toggle('md:-ml-64');
             }
         }
 
@@ -1486,13 +1512,13 @@
                         const excellentCount = data.data.levels[topKey] || 0;
                         if (levelExcellent) {
                             levelExcellent.innerText = excellentCount;
-                            
+
                             // Dynamic color mapping and label update for the 4th stat card
                             const cardEl = levelExcellent.closest('.bg-white');
                             if (cardEl) {
                                 const labelEl = cardEl.querySelector('p');
                                 if (labelEl) labelEl.innerText = `ผลประเมิน "${topKey}"`;
-                                
+
                                 const iconContainer = cardEl.querySelector('.rounded-full');
                                 let colorName = 'blue';
                                 if (topKey === 'ดีมาก') colorName = 'green';
@@ -1500,7 +1526,7 @@
                                 else if (topKey === 'พอใช้') colorName = 'yellow';
                                 else if (topKey === 'ปรับปรุง' || topKey === 'ควรปรับปรุง') colorName = 'orange';
                                 else if (topKey === 'ไม่ผ่าน') colorName = 'red';
-                                
+
                                 cardEl.className = `bg-white p-6 rounded-xl shadow-md border-l-4 border-${colorName}-500`;
                                 if (iconContainer) {
                                     iconContainer.className = `w-12 h-12 rounded-full bg-${colorName}-100 flex items-center justify-center text-${colorName}-600 text-xl`;
@@ -1544,23 +1570,23 @@
                         const tbody = document.getElementById('home-assignments-body');
                         if (!tbody) return;
                         tbody.innerHTML = '';
-                        
+
                         let tasks = res.data;
                         const isTeacher = window.userRole !== 'admin';
                         if (isTeacher) {
                             tasks = tasks.filter(a => String(a.observer_id) === String(window.userId));
                         }
-                        
+
                         if (tasks.length === 0) {
                             tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-gray-500">ไม่มีงานนิเทศที่ได้รับมอบหมาย</td></tr>';
                             return;
                         }
-                        
+
                         tasks.slice(0, 5).forEach(a => {
                             const statusBadge = a.status === 'pending'
                                 ? '<span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full"><i class="fas fa-clock mr-1"></i>รอดำเนินการ</span>'
                                 : '<span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full"><i class="fas fa-check mr-1"></i>เสร็จสิ้น</span>';
-                            
+
                             const actionBtn = a.status === 'pending'
                                 ? `<button onclick="startEvalFromHome(${a.teacher_id}, ${a.term_id || a.term})" class="bg-school text-white px-3 py-1 text-sm rounded hover:bg-school-dark transition shadow-sm">ประเมิน</button>`
                                 : `<button disabled class="bg-gray-300 text-gray-600 px-3 py-1 text-sm rounded cursor-not-allowed">ประเมินแล้ว</button>`;
@@ -1587,7 +1613,7 @@
             switchView('form');
             setTimeout(() => {
                 const tSelect = document.getElementById('f_teacher');
-                if(tSelect) {
+                if (tSelect) {
                     tSelect.value = teacherId;
                     teacherSelected(teacherId); // trigger data load
                 }
@@ -1596,7 +1622,7 @@
 
         function switchView(viewId) {
             performSwitch(viewId);
-            window.history.pushState({page: viewId}, '', '?page=' + viewId);
+            window.history.pushState({ page: viewId }, '', '?page=' + viewId);
         }
 
         function updateSidebarActiveState(viewId) {
@@ -1615,13 +1641,13 @@
                 loadDashboardStats();
                 loadHomeAssignments();
             }
-            
+
             // ปิด Sidebar บนมือถือ
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
             if (sidebar && !sidebar.classList.contains('-translate-x-full')) {
                 sidebar.classList.add('-translate-x-full');
-                if(overlay) overlay.classList.add('hidden');
+                if (overlay) overlay.classList.add('hidden');
             }
 
             if (viewId === 'settings') {
@@ -1653,7 +1679,7 @@
         function loadConfig() {
             const tbody = document.getElementById('eval-table-body');
             if (tbody && typeof getSkeletonRows === 'function') tbody.innerHTML = getSkeletonRows(7, 5);
-            
+
             // โหลดเทมเพลตเริ่มต้น (Template 1 หรือ Template แรกที่มีในระบบ)
             fetch('../api/templates.php?action=list')
                 .then(r => r.json())
@@ -1670,15 +1696,17 @@
                         try {
                             configData = JSON.parse(res.template.items_json);
                             if (typeof configData === 'string') configData = JSON.parse(configData);
-                        } catch(e) {
+                        } catch (e) {
                             configData = { items: [] };
                         }
                     }
                     if (!configData || !configData.items || configData.items.length === 0) {
-                        configData = { items: [
-                            { id: generateId(), type: 'main', text: 'ด้านการเตรียมการสอน' },
-                            { id: generateId(), type: 'sub', text: 'มีแผนการจัดการเรียนรู้ที่สอดคล้องกับตัวชี้วัด' }
-                        ]};
+                        configData = {
+                            items: [
+                                { id: generateId(), type: 'main', text: 'ด้านการเตรียมการสอน' },
+                                { id: generateId(), type: 'sub', text: 'มีแผนการจัดการเรียนรู้ที่สอดคล้องกับตัวชี้วัด' }
+                            ]
+                        };
                     }
                     // ถ้าเปิดหน้า config อยู่ให้โหลดใหม่
                     const vSet = document.getElementById('view-settings');
@@ -1730,26 +1758,26 @@
         function updateConfigText(id, val) { const item = configData.items.find(i => String(i.id) === String(id)); if (item) item.text = val; }
 
         // original saveConfig 
-function saveConfigOriginal() {
+        function saveConfigOriginal() {
             Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
             fetch('../api/api.php?action=saveConfig', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(configData)
             })
-            .then(response => {
-                if (!response.ok) throw new Error('ไม่สามารถบันทึกข้อมูลการตั้งค่าไปยังเซิร์ฟเวอร์');
-                return response.json();
-            })
-            .then(res => {
-                if (res.success) {
-                    Swal.fire('สำเร็จ', res.message, 'success').then(() => {
-                        closeTemplateEditor();
-                    });
-                }
-                else Swal.fire('ข้อผิดพลาด', res.message, 'error');
-            })
-            .catch(err => Swal.fire('ข้อผิดพลาดเซิร์ฟเวอร์', err.message, 'error'));
+                .then(response => {
+                    if (!response.ok) throw new Error('ไม่สามารถบันทึกข้อมูลการตั้งค่าไปยังเซิร์ฟเวอร์');
+                    return response.json();
+                })
+                .then(res => {
+                    if (res.success) {
+                        Swal.fire('สำเร็จ', res.message, 'success').then(() => {
+                            closeTemplateEditor();
+                        });
+                    }
+                    else Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                })
+                .catch(err => Swal.fire('ข้อผิดพลาดเซิร์ฟเวอร์', err.message, 'error'));
         }
 
         // ================= Image Preview =================
@@ -1907,33 +1935,33 @@ function saveConfigOriginal() {
                 allowOutsideClick: false, didOpen: () => Swal.showLoading()
             });
 
-            
+
             fetch('../api/api.php?action=saveData', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData)
             })
-            .then(response => {
-                if (!response.ok) throw new Error('เกิดข้อผิดพลาดในการส่งข้อมูลไปยังเซิร์ฟเวอร์');
-                return response.json();
-            })
-            .then(res => {
-                if (res.success) {
-                    Swal.fire('สำเร็จ', 'บันทึกข้อมูลและรูปภาพเรียบร้อยแล้ว', 'success').then(() => {
-                        document.getElementById('evalForm').reset();
-                        clearSignature('teacher'); clearSignature('observer');
-                        for (let i = 1; i <= 4; i++) {
-                            document.getElementById('previewContainer' + i).classList.add('hidden');
-                            document.getElementById('preview' + i).src = "";
-                        }
-                        renderEvalTable(); calcScore();
-                        switchView('report');
-                    });
-                } else {
-                    Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                }
-            })
-            .catch(err => Swal.fire('ข้อผิดพลาดจากเซิร์ฟเวอร์', err.message, 'error'));
+                .then(response => {
+                    if (!response.ok) throw new Error('เกิดข้อผิดพลาดในการส่งข้อมูลไปยังเซิร์ฟเวอร์');
+                    return response.json();
+                })
+                .then(res => {
+                    if (res.success) {
+                        Swal.fire('สำเร็จ', 'บันทึกข้อมูลและรูปภาพเรียบร้อยแล้ว', 'success').then(() => {
+                            document.getElementById('evalForm').reset();
+                            clearSignature('teacher'); clearSignature('observer');
+                            for (let i = 1; i <= 4; i++) {
+                                document.getElementById('previewContainer' + i).classList.add('hidden');
+                                document.getElementById('preview' + i).src = "";
+                            }
+                            renderEvalTable(); calcScore();
+                            switchView('report');
+                        });
+                    } else {
+                        Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                    }
+                })
+                .catch(err => Swal.fire('ข้อผิดพลาดจากเซิร์ฟเวอร์', err.message, 'error'));
         }
 
         function deleteReport(id) {
@@ -1954,16 +1982,16 @@ function saveConfigOriginal() {
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ id: id })
                     })
-                    .then(res => res.json())
-                    .then(res => {
-                        if (res.success) {
-                            Swal.fire('ลบสำเร็จ!', res.message, 'success');
-                            loadReportData();
-                        } else {
-                            Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                        }
-                    })
-                    .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                        .then(res => res.json())
+                        .then(res => {
+                            if (res.success) {
+                                Swal.fire('ลบสำเร็จ!', res.message, 'success');
+                                loadReportData();
+                            } else {
+                                Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                            }
+                        })
+                        .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
                 }
             });
         }
@@ -2018,7 +2046,7 @@ function saveConfigOriginal() {
                         sidebarPendingBadge.textContent = pendingCount > 99 ? '99+' : String(pendingCount);
                         sidebarPendingBadge.classList.toggle('hidden', pendingCount <= 0);
                     }
-                    
+
                     if (!reportsPaginator) {
                         reportsPaginator = new TablePaginator({
                             tableBodyId: 'report-table-body',
@@ -2044,10 +2072,10 @@ function saveConfigOriginal() {
                                 else if (displayLevel === 'ปานกลาง' || displayLevel === 'พอใช้') lvlColor = "text-yellow-700 bg-yellow-100";
                                 else if (displayLevel === 'ควรพัฒนา' || displayLevel === 'ควรปรับปรุง') lvlColor = "text-orange-700 bg-orange-100";
                                 else if (displayLevel === 'ไม่ผ่าน') lvlColor = "text-red-700 bg-red-100";
-                                
+
                                 let docBtns = `<div class="inline-flex items-center justify-center gap-1.5">`;
                                 docBtns += `<a href="preview_report.html?id=${row.id}" target="_blank" class="inline-flex items-center justify-center bg-rose-600 text-white w-8 h-8 rounded-lg text-sm hover:bg-rose-700 transition shadow-sm" title="ดูรายงาน / พิมพ์ PDF"><i class="fas fa-print"></i></a>`;
-                                
+
                                 const userRole = window.userRole;
                                 const currentUserId = window.userId;
                                 const isDeputySigned = Boolean(row.sign_deputy_director || row.deputy_director_ack);
@@ -2074,7 +2102,7 @@ function saveConfigOriginal() {
                                     docBtns += `<button onclick="deleteReport('${row.id}')" class="inline-flex items-center justify-center bg-slate-500 text-white w-8 h-8 rounded-lg text-sm hover:bg-slate-600 transition shadow-sm" title="ลบข้อมูล"><i class="fas fa-trash"></i></button>`;
                                 }
                                 docBtns += `</div>`;
-                                
+
                                 return `
                                 <tr class="hover:bg-blue-50/70 transition search-row">
                                     <td class="px-4 py-3.5 whitespace-nowrap text-sm text-gray-600">${formatDateThai(row.date)}</td>
@@ -2109,14 +2137,14 @@ function saveConfigOriginal() {
                                     }
                                     if (!input) return true;
                                     return String(row.teacher || '').toLowerCase().includes(input) ||
-                                           String(row.subject || '').toLowerCase().includes(input) ||
-                                           String(displayLevel || '').toLowerCase().includes(input) ||
-                                           String(row.level || '').toLowerCase().includes(input);
+                                        String(row.subject || '').toLowerCase().includes(input) ||
+                                        String(displayLevel || '').toLowerCase().includes(input) ||
+                                        String(row.level || '').toLowerCase().includes(input);
                                 });
                             }
                         });
                     }
-                    
+
                     reportsPaginator.setData(actualData);
                 })
                 .catch(error => {
@@ -2207,30 +2235,30 @@ function saveConfigOriginal() {
         function handleCsvUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            
+
             const ext = file.name.split('.').pop().toLowerCase();
             if (ext !== 'csv') {
                 Swal.fire('ข้อผิดพลาด', 'กรุณาอัปโหลดไฟล์นามสกุล .csv เท่านั้น', 'error');
                 event.target.value = '';
                 return;
             }
-            
+
             Swal.fire({
                 title: 'กำลังนำเข้าข้อมูล...',
                 text: 'กรุณารอสักครู่ ระบบกำลังประมวลผลไฟล์ CSV',
                 allowOutsideClick: false,
                 didOpen: () => Swal.showLoading()
             });
-            
+
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = function (e) {
                 const buffer = e.target.result;
-                
+
                 // 1. ถอดรหัสทั้ง UTF-8 และ Windows-874 (TIS-620)
                 let textUtf8 = '';
                 let textThai = '';
                 let hasUtf8Error = false;
-                
+
                 try {
                     const utf8Decoder = new TextDecoder('utf-8', { fatal: true });
                     textUtf8 = utf8Decoder.decode(buffer);
@@ -2238,7 +2266,7 @@ function saveConfigOriginal() {
                     hasUtf8Error = true;
                     try {
                         textUtf8 = new TextDecoder('utf-8').decode(buffer);
-                    } catch(e) {}
+                    } catch (e) { }
                 }
 
                 try {
@@ -2248,7 +2276,7 @@ function saveConfigOriginal() {
                     try {
                         const tisDecoder = new TextDecoder('tis-620');
                         textThai = tisDecoder.decode(buffer);
-                    } catch (e3) {}
+                    } catch (e3) { }
                 }
 
                 // 2. เลือกผลลัพธ์ที่มีตัวอักษรภาษาไทยที่ถูกต้องมากที่สุด
@@ -2258,7 +2286,7 @@ function saveConfigOriginal() {
                 } else {
                     const thaiInUtf8 = (textUtf8.match(/[\u0E00-\u0E7F]/g) || []).length;
                     const thaiInThai = (textThai.match(/[\u0E00-\u0E7F]/g) || []).length;
-                    
+
                     if (thaiInThai > thaiInUtf8) {
                         text = textThai;
                     } else {
@@ -2271,7 +2299,7 @@ function saveConfigOriginal() {
                     // แยกบรรทัด
                     const lines = text.split(/\r?\n/);
                     if (lines.length <= 1) throw new Error('ไฟล์ว่างเปล่าหรือไม่มีข้อมูล');
-                    
+
                     // ฟังก์ชันแยกคอลัมน์ CSV รองรับเครื่องหมายคำพูด (Quote)
                     function parseCSVRow(rowStr) {
                         const res = [];
@@ -2299,14 +2327,14 @@ function saveConfigOriginal() {
 
                     // ล้างอักขระพิเศษ (เช่น BOM)
                     const headers = parseCSVRow(lines[0]).map(h => h.trim().replace(/[\uFEFF\r\n"]/g, ''));
-                    
+
                     for (let i = 1; i < lines.length; i++) {
                         const line = lines[i].trim();
                         if (!line) continue;
-                        
+
                         const cols = parseCSVRow(line);
                         const userObj = {};
-                        
+
                         headers.forEach((header, idx) => {
                             let key = header.toLowerCase();
                             if (key === 'displayname' || key === 'ชื่อ-สกุล' || key === 'ชื่อผู้ใช้งาน' || key === 'ชื่อ') key = 'display_name';
@@ -2315,20 +2343,20 @@ function saveConfigOriginal() {
                             if (key === 'ตำแหน่ง') key = 'position';
                             if (key === 'วิทยฐานะ') key = 'academic_standing';
                             if (key === 'กลุ่มสาระ' || key === 'กลุ่มสาระการเรียนรู้' || key === 'ฝ่าย') key = 'department';
-                            
+
                             userObj[key] = (cols[idx] || '').replace(/^"|"$/g, '').trim();
                         });
-                        
+
                         if (userObj.username && userObj.password) {
                             parsedUsers.push(userObj);
                         }
                     }
-                } catch(err) {
+                } catch (err) {
                     Swal.fire('ข้อผิดพลาด', 'ไม่สามารถอ่านไฟล์ CSV ได้: ' + err.message, 'error');
                     event.target.value = '';
                     return;
                 }
-                
+
                 if (parsedUsers.length === 0) {
                     Swal.fire('ข้อผิดพลาด', 'ไม่พบข้อมูลผู้ใช้ที่ถูกต้องในไฟล์ (ต้องมีคอลัมน์ username และ password)', 'warning');
                     event.target.value = '';
@@ -2340,29 +2368,29 @@ function saveConfigOriginal() {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ users: parsedUsers })
                 })
-                .then(res => res.json())
-                .then(res => {
-                    event.target.value = '';
-                    
-                    if (res.success) {
-                        Swal.fire('นำเข้าข้อมูลเรียบร้อย', res.message, 'success').then(() => {
-                            loadUsers();
-                        });
-                    } else {
-                        Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                    }
-                })
-                .catch(err => {
-                    event.target.value = '';
-                    Swal.fire('ข้อผิดพลาด', 'เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์: ' + err.message, 'error');
-                });
+                    .then(res => res.json())
+                    .then(res => {
+                        event.target.value = '';
+
+                        if (res.success) {
+                            Swal.fire('นำเข้าข้อมูลเรียบร้อย', res.message, 'success').then(() => {
+                                loadUsers();
+                            });
+                        } else {
+                            Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                        }
+                    })
+                    .catch(err => {
+                        event.target.value = '';
+                        Swal.fire('ข้อผิดพลาด', 'เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์: ' + err.message, 'error');
+                    });
             };
-            
-            reader.onerror = function() {
+
+            reader.onerror = function () {
                 Swal.fire('ข้อผิดพลาด', 'ไม่สามารถอ่านไฟล์ได้', 'error');
                 event.target.value = '';
             };
-            
+
             // อ่านแบบ ArrayBuffer เพื่อตรวจจับ UTF-8 / Windows-874 ภาษาไทยอัตโนมัติ
             reader.readAsArrayBuffer(file);
         }
@@ -2371,7 +2399,7 @@ function saveConfigOriginal() {
         function loadUsers() {
             const tbody = document.getElementById('users-table-body');
             tbody.innerHTML = getSkeletonRows(7, 5);
-            
+
             // รีเซ็ต master checkbox และ bulk action panel ทุกครั้งที่โหลดใหม่
             const selectAll = document.getElementById('selectAllUsers');
             if (selectAll) selectAll.checked = false;
@@ -2406,7 +2434,7 @@ function saveConfigOriginal() {
                 .then(response => response.json())
                 .then(res => {
                     if (!res.success) throw new Error(res.message);
-                    
+
                     if (!usersPaginator) {
                         usersPaginator = new TablePaginator({
                             tableBodyId: 'users-table-body',
@@ -2414,11 +2442,11 @@ function saveConfigOriginal() {
                             pageSize: 10,
                             renderRow: (user) => {
                                 let roleColor = 'bg-gray-200 text-gray-800';
-                                if(user.role === 'admin') roleColor = 'bg-red-100 text-red-800';
-                                if(user.role === 'director') roleColor = 'bg-purple-100 text-purple-800';
-                                if(user.role === 'deputy_director') roleColor = 'bg-indigo-100 text-indigo-800';
-                                if(user.role === 'observer') roleColor = 'bg-blue-100 text-blue-800';
-                                if(user.role === 'teacher') roleColor = 'bg-green-100 text-green-800';
+                                if (user.role === 'admin') roleColor = 'bg-red-100 text-red-800';
+                                if (user.role === 'director') roleColor = 'bg-purple-100 text-purple-800';
+                                if (user.role === 'deputy_director') roleColor = 'bg-indigo-100 text-indigo-800';
+                                if (user.role === 'observer') roleColor = 'bg-blue-100 text-blue-800';
+                                if (user.role === 'teacher') roleColor = 'bg-green-100 text-green-800';
 
                                 let templateName = '<span class="text-gray-400 text-xs">- ค่าเริ่มต้น -</span>';
                                 if (user.template_id && globalTemplates) {
@@ -2446,7 +2474,7 @@ function saveConfigOriginal() {
                             },
                             filter: (items) => {
                                 const input = document.getElementById('searchUsers') ? document.getElementById('searchUsers').value.toLowerCase() : '';
-                                return items.filter(user => 
+                                return items.filter(user =>
                                     String(user.username || '').toLowerCase().includes(input) ||
                                     String(user.display_name || '').toLowerCase().includes(input) ||
                                     String(user.email || '').toLowerCase().includes(input) ||
@@ -2455,7 +2483,7 @@ function saveConfigOriginal() {
                             }
                         });
                     }
-                    
+
                     usersPaginator.setData(res.data);
                 })
                 .catch(err => {
@@ -2495,7 +2523,7 @@ function saveConfigOriginal() {
                                 select.innerHTML += `<option value="${t.id}">${escapeHTML(t.name)}</option>`;
                             });
                         }
-                        
+
                         // อัปเดตรายชื่อเทมเพลตใน Bulk Action Dropdown
                         const bulkSelect = document.getElementById('bulkTemplateSelect');
                         if (bulkSelect) {
@@ -2523,19 +2551,19 @@ function saveConfigOriginal() {
         function onUserSelectChange() {
             const checkboxes = document.querySelectorAll('.user-checkbox:checked');
             const count = checkboxes.length;
-            
+
             const panel = document.getElementById('bulkActionPanel');
             const countLabel = document.getElementById('selectedCount');
             const masterCheckbox = document.getElementById('selectAllUsers');
             const allCheckboxes = document.querySelectorAll('.user-checkbox');
-            
+
             if (count > 0) {
                 panel.classList.remove('hidden');
                 countLabel.innerText = count;
             } else {
                 panel.classList.add('hidden');
             }
-            
+
             if (masterCheckbox && allCheckboxes.length > 0) {
                 masterCheckbox.checked = (count === allCheckboxes.length);
             }
@@ -2545,12 +2573,12 @@ function saveConfigOriginal() {
             const checkedBoxes = document.querySelectorAll('.user-checkbox:checked');
             const userIds = Array.from(checkedBoxes).map(cb => cb.value);
             const templateId = document.getElementById('bulkTemplateSelect').value;
-            
+
             if (userIds.length === 0) {
                 Swal.fire('ข้อผิดพลาด', 'กรุณาเลือกผู้ใช้อย่างน้อย 1 คน', 'warning');
                 return;
             }
-            
+
             Swal.fire({
                 title: 'ยืนยันการตั้งค่า?',
                 text: `คุณต้องการกำหนดเทมเพลตนี้ให้ครูที่เลือกจำนวน ${userIds.length} คน ใช่หรือไม่?`,
@@ -2563,23 +2591,23 @@ function saveConfigOriginal() {
             }).then((result) => {
                 if (result.isConfirmed) {
                     Swal.fire({ title: 'กำลังดำเนินการ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-                    
+
                     fetch('../api/user.php?action=bulk_assign_templates', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ user_ids: userIds, template_id: templateId })
                     })
-                    .then(res => res.json())
-                    .then(res => {
-                        if (res.success) {
-                            Swal.fire('สำเร็จ', res.message, 'success').then(() => {
-                                loadUsers();
-                            });
-                        } else {
-                            Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                        }
-                    })
-                    .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                        .then(res => res.json())
+                        .then(res => {
+                            if (res.success) {
+                                Swal.fire('สำเร็จ', res.message, 'success').then(() => {
+                                    loadUsers();
+                                });
+                            } else {
+                                Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                            }
+                        })
+                        .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
                 }
             });
         }
@@ -2589,7 +2617,7 @@ function saveConfigOriginal() {
             document.getElementById('userId').value = '';
             document.getElementById('userRole').value = 'teacher';
             const ut = document.getElementById('userTemplate');
-            if(ut) ut.value = '';
+            if (ut) ut.value = '';
             toggleTemplateDropdown();
             document.getElementById('userModalTitle').innerText = 'เพิ่มผู้ใช้งาน';
             document.getElementById('userModal').classList.remove('hidden');
@@ -2602,7 +2630,7 @@ function saveConfigOriginal() {
             document.getElementById('userEmail').value = email;
             document.getElementById('userRole').value = role;
             const ut = document.getElementById('userTemplate');
-            if(ut) ut.value = templateId || '';
+            if (ut) ut.value = templateId || '';
             document.getElementById('userPassword').value = ''; // ว่างไว้ = ไม่เปลี่ยน
             toggleTemplateDropdown();
             document.getElementById('userModalTitle').innerText = 'แก้ไขผู้ใช้งาน';
@@ -2634,17 +2662,17 @@ function saveConfigOriginal() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
             })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    Swal.fire('สำเร็จ', res.message, 'success');
-                    hideUserModal();
-                    loadUsers();
-                } else {
-                    Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                }
-            })
-            .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                .then(res => res.json())
+                .then(res => {
+                    if (res.success) {
+                        Swal.fire('สำเร็จ', res.message, 'success');
+                        hideUserModal();
+                        loadUsers();
+                    } else {
+                        Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                    }
+                })
+                .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
         }
 
         function deleteUser(id) {
@@ -2665,16 +2693,16 @@ function saveConfigOriginal() {
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ id: id })
                     })
-                    .then(res => res.json())
-                    .then(res => {
-                        if (res.success) {
-                            Swal.fire('ลบแล้ว!', res.message, 'success');
-                            loadUsers();
-                        } else {
-                            Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                        }
-                    })
-                    .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                        .then(res => res.json())
+                        .then(res => {
+                            if (res.success) {
+                                Swal.fire('ลบแล้ว!', res.message, 'success');
+                                loadUsers();
+                            } else {
+                                Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                            }
+                        })
+                        .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
                 }
             });
         }
@@ -2705,23 +2733,23 @@ function saveConfigOriginal() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ old_password: oldPass, new_password: newPass })
             })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    Swal.fire('สำเร็จ', res.message, 'success');
-                    hideChangePasswordModal();
-                } else {
-                    Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                }
-            })
-            .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                .then(res => res.json())
+                .then(res => {
+                    if (res.success) {
+                        Swal.fire('สำเร็จ', res.message, 'success');
+                        hideChangePasswordModal();
+                    } else {
+                        Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                    }
+                })
+                .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
         }
 
         function switchSettingsTab(tabName) {
             const generalTab = document.getElementById('tab-content-general');
             const evalTab = document.getElementById('tab-content-evaluation');
             const termsTab = document.getElementById('tab-content-terms');
-            
+
             const genBtn = document.getElementById('tab-btn-general');
             const evalBtn = document.getElementById('tab-btn-evaluation');
             const termsBtn = document.getElementById('tab-btn-terms');
@@ -2730,7 +2758,7 @@ function saveConfigOriginal() {
                 generalTab.classList.add('hidden');
                 evalTab.classList.add('hidden');
                 termsTab.classList.add('hidden');
-                
+
                 genBtn.classList.remove('text-school', 'border-b-2', 'border-school');
                 genBtn.classList.add('text-gray-500');
                 evalBtn.classList.remove('text-school', 'border-b-2', 'border-school');
@@ -2753,7 +2781,7 @@ function saveConfigOriginal() {
 
         async function saveGeneralSettings() {
             const form = document.getElementById('generalSettingsForm');
-            if(!form) return;
+            if (!form) return;
 
             Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
@@ -2785,7 +2813,7 @@ function saveConfigOriginal() {
             const elLineEn = document.getElementById('setting_notify_line_enabled');
             const elLineToken = document.getElementById('setting_notify_line_token');
             const elLineTo = document.getElementById('setting_notify_line_to');
-            
+
             const payload = {
                 school_name: document.getElementById('setting_school_name').value,
                 director_name: document.getElementById('setting_director_name').value,
@@ -2807,26 +2835,26 @@ function saveConfigOriginal() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    Swal.fire('สำเร็จ', res.message, 'success').then(() => {
-                        window.location.reload();
-                    });
-                } else {
-                    Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                }
-            })
-            .catch(err => {
-                Swal.fire('ข้อผิดพลาด', err.message, 'error');
-            });
+                .then(res => res.json())
+                .then(res => {
+                    if (res.success) {
+                        Swal.fire('สำเร็จ', res.message, 'success').then(() => {
+                            window.location.reload();
+                        });
+                    } else {
+                        Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                    }
+                })
+                .catch(err => {
+                    Swal.fire('ข้อผิดพลาด', err.message, 'error');
+                });
         }
         // ================= Template Management =================
         function loadSettingsTemplatesList() {
             const tbody = document.getElementById('templates-table-body');
             if (!tbody) return;
             tbody.innerHTML = getSkeletonRows(2, 3);
-            
+
             fetch('../api/templates.php?action=list&_t=' + Date.now())
                 .then(res => res.json())
                 .then(res => {
@@ -2859,9 +2887,9 @@ function saveConfigOriginal() {
             document.getElementById('editor-title').innerText = 'แก้ไขรูปแบบเริ่มต้น (Default Template)';
             document.getElementById('template_id_input').value = 'global';
             document.getElementById('template_name_input').value = 'รูปแบบเริ่มต้น';
-            
+
             Swal.fire({ title: 'กำลังโหลด...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            
+
             fetch('../api/api.php?action=getConfig')
                 .then(res => res.json())
                 .then(res => {
@@ -2894,16 +2922,16 @@ function saveConfigOriginal() {
             document.getElementById('editor-title').innerText = 'แก้ไขรูปแบบ: ' + name;
             document.getElementById('template_id_input').value = id;
             document.getElementById('template_name_input').value = name;
-            
+
             Swal.fire({ title: 'กำลังโหลด...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            
+
             fetch('../api/templates.php?action=get&id=' + id)
                 .then(res => res.json())
                 .then(res => {
                     if (res.success) {
                         try {
                             configData = JSON.parse(res.template.items_json);
-                        } catch(e) {
+                        } catch (e) {
                             configData = { items: [] };
                         }
                         renderConfigEditor();
@@ -2923,12 +2951,12 @@ function saveConfigOriginal() {
         function saveTemplateConfig() {
             const id = document.getElementById('template_id_input').value;
             const name = document.getElementById('template_name_input').value;
-            
+
             if (id === 'global') {
                 saveConfigOriginal();
                 return;
             }
-            
+
             if (!name) {
                 Swal.fire('ข้อผิดพลาด', 'กรุณาระบุชื่อรูปแบบประเมิน', 'error');
                 return;
@@ -2949,7 +2977,7 @@ function saveConfigOriginal() {
             }
 
             Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            
+
             let itemsArr = [];
             if (configData && Array.isArray(configData.items)) {
                 itemsArr = configData.items;
@@ -2967,22 +2995,22 @@ function saveConfigOriginal() {
                     items_json: JSON.stringify(configData)
                 })
             })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    // ล้างแคช API ในฝั่ง Client
-                    Object.keys(sessionStorage).forEach(key => { if (key.startsWith('gas_cache_')) sessionStorage.removeItem(key); });
-                    Object.keys(localStorage).forEach(key => { if (key.startsWith('gas_cache_')) localStorage.removeItem(key); });
+                .then(res => res.json())
+                .then(res => {
+                    if (res.success) {
+                        // ล้างแคช API ในฝั่ง Client
+                        Object.keys(sessionStorage).forEach(key => { if (key.startsWith('gas_cache_')) sessionStorage.removeItem(key); });
+                        Object.keys(localStorage).forEach(key => { if (key.startsWith('gas_cache_')) localStorage.removeItem(key); });
 
-                    Swal.fire('สำเร็จ', res.message, 'success').then(() => {
-                        closeTemplateEditor();
-                        loadSettingsTemplatesList();
-                    });
-                } else {
-                    Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                }
-            })
-            .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                        Swal.fire('สำเร็จ', res.message, 'success').then(() => {
+                            closeTemplateEditor();
+                            loadSettingsTemplatesList();
+                        });
+                    } else {
+                        Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                    }
+                })
+                .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
         }
 
         function deleteTemplate(id) {
@@ -3003,18 +3031,18 @@ function saveConfigOriginal() {
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ id: String(id) })
                     })
-                    .then(res => res.json())
-                    .then(res => {
-                        if (res.success) {
-                            Object.keys(sessionStorage).forEach(key => { if (key.startsWith('gas_cache')) sessionStorage.removeItem(key); });
-                            Object.keys(localStorage).forEach(key => { if (key.startsWith('gas_cache')) localStorage.removeItem(key); });
-                            Swal.fire('ลบแล้ว!', res.message, 'success');
-                            loadSettingsTemplatesList();
-                        } else {
-                            Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                        }
-                    })
-                    .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                        .then(res => res.json())
+                        .then(res => {
+                            if (res.success) {
+                                Object.keys(sessionStorage).forEach(key => { if (key.startsWith('gas_cache')) sessionStorage.removeItem(key); });
+                                Object.keys(localStorage).forEach(key => { if (key.startsWith('gas_cache')) localStorage.removeItem(key); });
+                                Swal.fire('ลบแล้ว!', res.message, 'success');
+                                loadSettingsTemplatesList();
+                            } else {
+                                Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                            }
+                        })
+                        .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
                 }
             });
         }
@@ -3026,23 +3054,23 @@ function saveConfigOriginal() {
 
         // Form Teacher Dropdown Logic
         let formTeachersList = [];
-        
+
 
         function loadActiveTermForForm() {
             fetch('../api/terms.php?action=list')
                 .then(res => res.json())
                 .then(res => {
-                    if(res.success) {
+                    if (res.success) {
                         const activeTerm = res.data.find(t => t.is_active == 1);
-                        if(activeTerm) {
+                        if (activeTerm) {
                             const y = document.getElementById('f_year');
                             const t = document.getElementById('f_term');
-                            if(y) {
+                            if (y) {
                                 y.value = activeTerm.year;
                                 y.readOnly = true;
                                 y.classList.add('bg-gray-100');
                             }
-                            if(t) {
+                            if (t) {
                                 t.value = activeTerm.term;
                                 t.readOnly = true;
                                 t.classList.add('bg-gray-100');
@@ -3058,7 +3086,7 @@ function saveConfigOriginal() {
             tbody.innerHTML = getSkeletonRows(4, 5);
 
             const userRole = window.userRole;
-            
+
             const initPaginator = () => {
                 if (!supervisionPaginator) {
                     supervisionPaginator = new TablePaginator({
@@ -3083,7 +3111,7 @@ function saveConfigOriginal() {
                         },
                         filter: (items) => {
                             const input = document.getElementById('searchSupervision') ? document.getElementById('searchSupervision').value.toLowerCase() : '';
-                            return items.filter(t => 
+                            return items.filter(t =>
                                 String(t.username || '').toLowerCase().includes(input) ||
                                 String(t.display_name || '').toLowerCase().includes(input) ||
                                 String(t.department || '').toLowerCase().includes(input) ||
@@ -3093,7 +3121,7 @@ function saveConfigOriginal() {
                     });
                 }
             };
-            
+
             if (userRole === 'admin') {
                 fetch('../api/user.php?action=list')
                     .then(res => res.json())
@@ -3118,7 +3146,7 @@ function saveConfigOriginal() {
                         const assignments = assignRes.data;
                         const users = userRes.data;
                         const currentUserId = window.userId;
-                        
+
                         const uniqueTeachers = [];
                         assignments.forEach(a => {
                             if (a.observer_id == currentUserId) {
@@ -3128,7 +3156,7 @@ function saveConfigOriginal() {
                                 }
                             }
                         });
-                        
+
                         initPaginator();
                         supervisionPaginator.setData(uniqueTeachers);
                     } else {
@@ -3156,7 +3184,7 @@ function saveConfigOriginal() {
                 setSelectValueSafely('f_department', department !== '-' ? department : '');
                 const elPos = document.getElementById('f_teacher_pos');
                 if (elPos) elPos.value = position || 'ครู';
-                
+
                 // Trigger template loading for the selected teacher
                 teacherSelected(teacherId);
             });
@@ -3191,7 +3219,7 @@ function saveConfigOriginal() {
                     const posEl = document.getElementById('f_teacher_pos');
                     if (posEl) posEl.value = teacher.position;
                 }
-                
+
                 if (teacher.template_id) {
                     loadConfigByTemplateId(teacher.template_id);
                 } else {
@@ -3210,7 +3238,7 @@ function saveConfigOriginal() {
                         try {
                             configData = JSON.parse(res.template.items_json);
                             if (typeof configData === 'string') configData = JSON.parse(configData);
-                        } catch(e) {
+                        } catch (e) {
                             configData = { items: [] };
                         }
                         renderEvalTable();
@@ -3222,7 +3250,7 @@ function saveConfigOriginal() {
         function loadTerms() {
             const tbody = document.getElementById('terms-table-body');
             if (tbody) tbody.innerHTML = getSkeletonRows(4, 3);
-            
+
             fetch('../api/terms.php?action=list&_t=' + Date.now())
                 .then(res => res.json())
                 .then(res => {
@@ -3239,10 +3267,10 @@ function saveConfigOriginal() {
                             const badge = isActive
                                 ? '<span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full"><i class="fas fa-check-circle mr-1"></i>ปัจจุบัน</span>'
                                 : '<span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">ไม่ได้ใช้</span>';
-                            const btnActive = isActive 
-                                ? '' 
+                            const btnActive = isActive
+                                ? ''
                                 : `<button onclick="setActiveTerm('${t.id}')" class="text-blue-500 hover:text-blue-700 mx-1" title="ตั้งเป็นปัจจุบัน"><i class="fas fa-check"></i></button>`;
-                            
+
                             tbody.innerHTML += `
                                 <tr class="hover:bg-blue-50">
                                     <td class="px-6 py-4">${t.year}</td>
@@ -3283,19 +3311,19 @@ function saveConfigOriginal() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ year, term, is_active: isActive })
             })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    Object.keys(sessionStorage).forEach(key => { if (key.startsWith('gas_cache')) sessionStorage.removeItem(key); });
-                    Object.keys(localStorage).forEach(key => { if (key.startsWith('gas_cache')) localStorage.removeItem(key); });
-                    Swal.fire('สำเร็จ', res.message, 'success');
-                    closeTermModal();
-                    loadTerms();
-                } else {
-                    Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                }
-            })
-            .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                .then(res => res.json())
+                .then(res => {
+                    if (res.success) {
+                        Object.keys(sessionStorage).forEach(key => { if (key.startsWith('gas_cache')) sessionStorage.removeItem(key); });
+                        Object.keys(localStorage).forEach(key => { if (key.startsWith('gas_cache')) localStorage.removeItem(key); });
+                        Swal.fire('สำเร็จ', res.message, 'success');
+                        closeTermModal();
+                        loadTerms();
+                    } else {
+                        Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                    }
+                })
+                .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
         }
 
         function setActiveTerm(id) {
@@ -3305,18 +3333,18 @@ function saveConfigOriginal() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: String(id) })
             })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    Object.keys(sessionStorage).forEach(key => { if (key.startsWith('gas_cache')) sessionStorage.removeItem(key); });
-                    Object.keys(localStorage).forEach(key => { if (key.startsWith('gas_cache')) localStorage.removeItem(key); });
-                    Swal.fire('สำเร็จ', res.message, 'success');
-                    loadTerms();
-                } else {
-                    Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                }
-            })
-            .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                .then(res => res.json())
+                .then(res => {
+                    if (res.success) {
+                        Object.keys(sessionStorage).forEach(key => { if (key.startsWith('gas_cache')) sessionStorage.removeItem(key); });
+                        Object.keys(localStorage).forEach(key => { if (key.startsWith('gas_cache')) localStorage.removeItem(key); });
+                        Swal.fire('สำเร็จ', res.message, 'success');
+                        loadTerms();
+                    } else {
+                        Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                    }
+                })
+                .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
         }
 
         function deleteTerm(id) {
@@ -3336,18 +3364,18 @@ function saveConfigOriginal() {
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ id: String(id) })
                     })
-                    .then(res => res.json())
-                    .then(res => {
-                        if (res.success) {
-                            Object.keys(sessionStorage).forEach(key => { if (key.startsWith('gas_cache')) sessionStorage.removeItem(key); });
-                            Object.keys(localStorage).forEach(key => { if (key.startsWith('gas_cache')) localStorage.removeItem(key); });
-                            Swal.fire('สำเร็จ', res.message, 'success');
-                            loadTerms();
-                        } else {
-                            Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                        }
-                    })
-                    .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                        .then(res => res.json())
+                        .then(res => {
+                            if (res.success) {
+                                Object.keys(sessionStorage).forEach(key => { if (key.startsWith('gas_cache')) sessionStorage.removeItem(key); });
+                                Object.keys(localStorage).forEach(key => { if (key.startsWith('gas_cache')) localStorage.removeItem(key); });
+                                Swal.fire('สำเร็จ', res.message, 'success');
+                                loadTerms();
+                            } else {
+                                Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                            }
+                        })
+                        .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
                 }
             });
         }
@@ -3388,7 +3416,7 @@ function saveConfigOriginal() {
                                 },
                                 filter: (items) => {
                                     const input = document.getElementById('searchAssignments') ? document.getElementById('searchAssignments').value.toLowerCase() : '';
-                                    return items.filter(a => 
+                                    return items.filter(a =>
                                         (a.term_year && String(a.term_year).toLowerCase().includes(input)) ||
                                         (a.year && String(a.year).toLowerCase().includes(input)) ||
                                         (a.term_name && String(a.term_name).toLowerCase().includes(input)) ||
@@ -3399,7 +3427,7 @@ function saveConfigOriginal() {
                                 }
                             });
                         }
-                        
+
                         assignmentsPaginator.setData(res.data);
                     }
                 });
@@ -3415,23 +3443,23 @@ function saveConfigOriginal() {
             fetch('../api/terms.php?action=list')
                 .then(res => res.json())
                 .then(res => {
-                    if(res.success) {
+                    if (res.success) {
                         const select = document.getElementById('assign_term_id');
-                        if(!select) return;
+                        if (!select) return;
                         select.innerHTML = '<option value="">-- กรุณาเลือก --</option>';
                         res.data.forEach(t => {
                             select.innerHTML += `<option value="${t.id}">${t.year} ภาคเรียนที่ ${t.term}</option>`;
                         });
                     }
                 });
-            
+
             fetch('../api/user.php?action=list')
                 .then(res => res.json())
                 .then(res => {
-                    if(res.success) {
+                    if (res.success) {
                         const oList = document.getElementById('assign_observer_list');
                         const tList = document.getElementById('assign_teacher_list');
-                        if(!oList || !tList) return;
+                        if (!oList || !tList) return;
                         oList.innerHTML = '';
                         tList.innerHTML = '';
                         res.data.forEach(u => {
@@ -3459,7 +3487,7 @@ function saveConfigOriginal() {
             const observer_ids = Array.from(document.querySelectorAll('.observer-cb:checked')).map(cb => cb.value);
             const teacher_ids = Array.from(document.querySelectorAll('.teacher-cb:checked')).map(cb => cb.value);
 
-            if(!term_id || observer_ids.length === 0 || teacher_ids.length === 0) {
+            if (!term_id || observer_ids.length === 0 || teacher_ids.length === 0) {
                 Swal.fire('ข้อผิดพลาด', 'กรุณาเลือกข้อมูลให้ครบถ้วนอย่างน้อย 1 คน', 'error');
                 return;
             }
@@ -3467,27 +3495,27 @@ function saveConfigOriginal() {
             Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
             fetch('../api/assignments.php?action=create_multiple', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({term_id, observer_ids, teacher_ids})
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ term_id, observer_ids, teacher_ids })
             })
-            .then(res => res.json())
-            .then(res => {
-                if(res.success) {
-                    Swal.fire('สำเร็จ', res.message, 'success');
-                    closeAssignmentModal();
-                    loadAssignments();
-                } else {
-                    Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                }
-            })
-            .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                .then(res => res.json())
+                .then(res => {
+                    if (res.success) {
+                        Swal.fire('สำเร็จ', res.message, 'success');
+                        closeAssignmentModal();
+                        loadAssignments();
+                    } else {
+                        Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                    }
+                })
+                .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
         }
         function editAssignment(id, term_id, observer_id, teacher_id) {
             document.getElementById('edit_assign_id').value = id;
             document.getElementById('edit-assignment-modal').classList.remove('hidden');
 
             fetch('../api/terms.php?action=list').then(res => res.json()).then(res => {
-                if(res.success) {
+                if (res.success) {
                     const select = document.getElementById('edit_assign_term_id');
                     select.innerHTML = '';
                     res.data.forEach(t => {
@@ -3497,7 +3525,7 @@ function saveConfigOriginal() {
             });
 
             fetch('../api/user.php?action=list').then(res => res.json()).then(res => {
-                if(res.success) {
+                if (res.success) {
                     const oSelect = document.getElementById('edit_assign_observer_id');
                     const tSelect = document.getElementById('edit_assign_teacher_id');
                     oSelect.innerHTML = '';
@@ -3523,7 +3551,7 @@ function saveConfigOriginal() {
             const observer_id = document.getElementById('edit_assign_observer_id').value;
             const teacher_id = document.getElementById('edit_assign_teacher_id').value;
 
-            if(!term_id || !observer_id || !teacher_id) {
+            if (!term_id || !observer_id || !teacher_id) {
                 Swal.fire('ข้อผิดพลาด', 'กรุณาเลือกข้อมูลให้ครบถ้วน', 'error');
                 return;
             }
@@ -3531,27 +3559,27 @@ function saveConfigOriginal() {
             Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
             fetch('../api/assignments.php?action=update', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({id, term_id, observer_id, teacher_id})
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, term_id, observer_id, teacher_id })
             })
-            .then(res => res.json())
-            .then(res => {
-                if(res.success) {
-                    Swal.fire('สำเร็จ', res.message, 'success');
-                    closeEditAssignmentModal();
-                    loadAssignments();
-                } else {
-                    Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                }
-            })
-            .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                .then(res => res.json())
+                .then(res => {
+                    if (res.success) {
+                        Swal.fire('สำเร็จ', res.message, 'success');
+                        closeEditAssignmentModal();
+                        loadAssignments();
+                    } else {
+                        Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                    }
+                })
+                .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
         }
 
-        
+
         // ================= Edit System =================
         let editModeId = null;
 
-        
+
         // ================= Edit Form System =================
         let editSignTeacher, editSignObserver;
         let originalSignTeacher = '', originalSignObserver = '';
@@ -3648,9 +3676,9 @@ function saveConfigOriginal() {
 
         function renderEditEvalTable() {
             const tbody = document.getElementById('edit-eval-table-body');
-            if(!tbody) return;
+            if (!tbody) return;
             tbody.innerHTML = '';
-            
+
             if (!configData || !configData.items || configData.items.length === 0) {
                 if (typeof loadConfig === 'function') {
                     loadConfig();
@@ -3752,7 +3780,7 @@ function saveConfigOriginal() {
             if (!uploadedSignatures.editTeacher && editSignTeacher && !editSignTeacher.isEmpty()) {
                 try {
                     stData = editSignTeacher.toDataURL();
-                } catch(err) {
+                } catch (err) {
                     stData = originalSignTeacher || "";
                 }
             }
@@ -3761,7 +3789,7 @@ function saveConfigOriginal() {
             if (!uploadedSignatures.editObserver && editSignObserver && !editSignObserver.isEmpty()) {
                 try {
                     soData = editSignObserver.toDataURL();
-                } catch(err) {
+                } catch (err) {
                     soData = originalSignObserver || "";
                 }
             }
@@ -3812,19 +3840,19 @@ function saveConfigOriginal() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData)
             })
-            .then(res => res.json())
-            .then(res => {
-                if (res.success) {
-                    Swal.fire('สำเร็จ', res.message, 'success').then(() => {
-                        document.getElementById('editEvalForm').reset();
-                        clearSignature('editTeacher'); clearSignature('editObserver');
-                        switchView('report');
-                    });
-                } else {
-                    Swal.fire('ข้อผิดพลาด', res.message, 'error');
-                }
-            })
-            .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                .then(res => res.json())
+                .then(res => {
+                    if (res.success) {
+                        Swal.fire('สำเร็จ', res.message, 'success').then(() => {
+                            document.getElementById('editEvalForm').reset();
+                            clearSignature('editTeacher'); clearSignature('editObserver');
+                            switchView('report');
+                        });
+                    } else {
+                        Swal.fire('ข้อผิดพลาด', res.message, 'error');
+                    }
+                })
+                .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
         }
 
         function previewEditImage(input, previewId) {
@@ -3835,7 +3863,7 @@ function saveConfigOriginal() {
             if (input.files && input.files[0]) {
                 removedEditImages[num] = false;
                 const reader = new FileReader();
-                reader.onload = function(e) {
+                reader.onload = function (e) {
                     if (preview) {
                         preview.onerror = null;
                         preview.src = e.target.result;
@@ -3867,9 +3895,9 @@ function saveConfigOriginal() {
         }
 
         function editTeacherSelected(id) {
-            if(!id) return;
+            if (!id) return;
             const t = formTeachersList.find(x => x.id == id);
-            if(t) {
+            if (t) {
                 setSelectValueSafely('ef_department', t.department || '');
                 document.getElementById('ef_teacher_pos').value = t.position || 'ครู';
             }
@@ -3917,10 +3945,10 @@ function saveConfigOriginal() {
                 if (teachersRes.success && reportRes.success) {
                     formTeachersList = teachersRes.data;
                     const data = reportRes.data;
-                    
+
                     const tInfo = formTeachersList.find(x => x.id == data.teacher_id || x.display_name === data.teacher || x.username === data.teacher);
                     const templateId = tInfo ? tInfo.template_id : null;
-                    
+
                     let targetTemplateId = templateId;
                     let configPromise;
                     if (targetTemplateId) {
@@ -3933,30 +3961,32 @@ function saveConfigOriginal() {
                                 return fetch('../api/templates.php?action=get&id=' + firstId).then(r => r.json());
                             });
                     }
-                    
+
                     configPromise.then(configRes => {
                         // Parse template config
                         if (configRes && configRes.success && configRes.template) {
                             try {
                                 configData = JSON.parse(configRes.template.items_json);
                                 if (typeof configData === 'string') configData = JSON.parse(configData);
-                            } catch(e) {
+                            } catch (e) {
                                 configData = { items: [] };
                             }
                         }
                         if (!configData || !configData.items || configData.items.length === 0) {
-                            configData = { items: [
-                                { id: generateId(), type: 'main', text: 'ด้านการเตรียมการสอน' },
-                                { id: generateId(), type: 'sub', text: 'มีแผนการจัดการเรียนรู้ที่สอดคล้องกับตัวชี้วัด' }
-                            ]};
+                            configData = {
+                                items: [
+                                    { id: generateId(), type: 'main', text: 'ด้านการเตรียมการสอน' },
+                                    { id: generateId(), type: 'sub', text: 'มีแผนการจัดการเรียนรู้ที่สอดคล้องกับตัวชี้วัด' }
+                                ]
+                            };
                         }
-                        
+
                         renderEditEvalTable();
-                        
+
                         document.getElementById('ef_occurrence').value = data.occurrence || '';
                         document.getElementById('ef_term').value = data.term || '';
                         document.getElementById('ef_year').value = data.year || '';
-                        
+
                         const select = document.getElementById('ef_teacher');
                         if (select) {
                             select.innerHTML = '<option value="">-- กรุณาเลือกครู --</option>';
@@ -3980,7 +4010,7 @@ function saveConfigOriginal() {
                                 try {
                                     const scObj = typeof data.scores === 'string' ? JSON.parse(data.scores) : data.scores;
                                     if (scObj && (scObj._topic || scObj.topic)) topVal = scObj._topic || scObj.topic;
-                                } catch(e) {}
+                                } catch (e) { }
                             }
                             document.getElementById('ef_topic').value = topVal;
                         }
@@ -3990,7 +4020,7 @@ function saveConfigOriginal() {
                         document.getElementById('ef_observer').value = data.observer || '';
                         document.getElementById('ef_teacher_pos').value = data.teacher_position || '';
                         document.getElementById('ef_observer_pos').value = data.observer_position || '';
-                        
+
                         document.getElementById('ef_strengths').value = data.strengths || '';
                         document.getElementById('ef_improvements').value = data.improvements || '';
                         document.getElementById('ef_suggestions').value = data.suggestions || '';
@@ -4010,9 +4040,9 @@ function saveConfigOriginal() {
                             if (!radio && oldKeyMap[key]) {
                                 radio = document.querySelector(`#edit-eval-table-body input[name="edit_${oldKeyMap[key]}"][value="${value}"]`);
                             }
-                            if(radio) radio.checked = true;
+                            if (radio) radio.checked = true;
                         }
-                        
+
                         originalSignTeacher = data.sign_teacher || data.signTeacher || data.sign_teacher_url || data.teacher_signature || '';
                         originalSignObserver = data.sign_observer || data.signObserver || data.sign_observer_url || data.observer_signature || '';
 
@@ -4066,21 +4096,21 @@ function saveConfigOriginal() {
                 confirmButtonText: 'ลบเลย!',
                 cancelButtonText: 'ยกเลิก'
             }).then(result => {
-                if(result.isConfirmed) {
+                if (result.isConfirmed) {
                     Swal.fire({ title: 'กำลังลบ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
                     fetch('../api/assignments.php?action=delete', {
                         method: 'POST',
-                        headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({id})
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id })
                     }).then(res => res.json()).then(res => {
-                        if(res.success) {
+                        if (res.success) {
                             Swal.fire('สำเร็จ', res.message, 'success');
                             loadAssignments();
                         } else {
                             Swal.fire('ข้อผิดพลาด', res.message, 'error');
                         }
                     })
-                    .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+                        .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
                 }
             });
         }
@@ -4105,7 +4135,7 @@ function saveConfigOriginal() {
                                     // กำหนด Badge สีต่างกันสำหรับแต่ละ Action
                                     let badgeColor = 'bg-gray-100 text-gray-800';
                                     let actionText = log.action;
-                                    
+
                                     if (log.action === 'login_success') {
                                         badgeColor = 'bg-green-100 text-green-800';
                                         actionText = 'ล็อกอินสำเร็จ';
@@ -4157,21 +4187,21 @@ function saveConfigOriginal() {
                                 filter: (items) => {
                                     const searchInput = document.getElementById('searchLogs') ? document.getElementById('searchLogs').value.toLowerCase() : '';
                                     const actionFilter = document.getElementById('filterLogAction') ? document.getElementById('filterLogAction').value : '';
-                                    
+
                                     return items.filter(log => {
                                         const username = log.username || '';
                                         const description = log.description || '';
                                         const ipAddress = log.ip_address || '';
-                                        
-                                        const matchesSearch = 
+
+                                        const matchesSearch =
                                             String(username).toLowerCase().includes(searchInput) ||
                                             String(description).toLowerCase().includes(searchInput) ||
                                             String(ipAddress).toLowerCase().includes(searchInput);
-                                            
-                                        const matchesAction = 
-                                            !actionFilter || 
+
+                                        const matchesAction =
+                                            !actionFilter ||
                                             log.action === actionFilter;
-                                            
+
                                         return matchesSearch && matchesAction;
                                     });
                                 }
@@ -4213,18 +4243,18 @@ function saveConfigOriginal() {
             const termEl = document.getElementById('analyticsTerm');
             const year = yearEl ? yearEl.value : 'all';
             const term = termEl ? termEl.value : 'all';
-            
+
             showAnalyticsSkeleton();
-            
+
             const fetchYear = (year === 'all') ? '' : year;
             const fetchTerm = (term === 'all') ? '' : term;
-            
+
             fetch(`../api/api.php?action=getAnalyticsData&year=${fetchYear}&term=${fetchTerm}`)
                 .then(res => res.json())
                 .then(res => {
                     if (res.success) {
                         const data = res.data;
-                        
+
                         // Update Stat Cards (4 Cards)
                         const recEl = document.getElementById('stat-total-records');
                         const allTeachEl = document.getElementById('stat-total-all-teachers');
@@ -4232,7 +4262,7 @@ function saveConfigOriginal() {
                         const supCountEl = document.getElementById('stat-supervised-count');
                         const allTeachSubEl = document.getElementById('stat-all-teachers-sub');
                         const avgEl = document.getElementById('stat-avg-score');
-                        
+
                         const overview = data.overview || {};
                         const totalRecords = overview.total_records !== undefined ? overview.total_records : 0;
                         const totalAllTeachers = overview.total_all_teachers !== undefined ? overview.total_all_teachers : (overview.total_teachers || 0);
@@ -4246,10 +4276,10 @@ function saveConfigOriginal() {
                         if (supCountEl) supCountEl.innerText = supervisedTeachers;
                         if (allTeachSubEl) allTeachSubEl.innerText = totalAllTeachers;
                         if (avgEl) avgEl.innerText = avgScore;
-                        
+
                         // Render Level Pie Chart
                         renderAnalyticsLevelChart(data.levels || []);
-                        
+
                         // Render Dept Bar Chart
                         renderAnalyticsDeptChart(data.departments || []);
                     } else {
@@ -4282,23 +4312,23 @@ function saveConfigOriginal() {
                 if (el) el.classList.add('hidden');
             });
         }
-        
+
         function renderAnalyticsLevelChart(levelsData) {
             const ctx = document.getElementById('analyticsLevelChart');
             if (!ctx) return;
-            
+
             // Prepare default data structure
-            const levelStats = {'ดีมาก': 0, 'ดี': 0, 'พอใช้': 0, 'ปรับปรุง': 0};
+            const levelStats = { 'ดีมาก': 0, 'ดี': 0, 'พอใช้': 0, 'ปรับปรุง': 0 };
             levelsData.forEach(item => {
                 if (levelStats[item.level] !== undefined) {
                     levelStats[item.level] = parseInt(item.count, 10);
                 }
             });
-            
+
             if (analyticsLevelChartInstance) {
                 analyticsLevelChartInstance.destroy();
             }
-            
+
             analyticsLevelChartInstance = new Chart(ctx, {
                 type: 'pie',
                 data: {
@@ -4323,18 +4353,18 @@ function saveConfigOriginal() {
                 }
             });
         }
-        
+
         function renderAnalyticsDeptChart(deptData) {
             const ctx = document.getElementById('analyticsDeptChart');
             if (!ctx) return;
-            
+
             const labels = deptData.map(item => item.department || 'ไม่ระบุ');
             const scores = deptData.map(item => parseFloat(item.avg_score).toFixed(2));
-            
+
             if (analyticsDeptChartInstance) {
                 analyticsDeptChartInstance.destroy();
             }
-            
+
             analyticsDeptChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
@@ -4420,13 +4450,14 @@ function saveConfigOriginal() {
         function printExecutiveReport() {
             const year = document.getElementById('analyticsYear') ? document.getElementById('analyticsYear').value : 'all';
             const term = document.getElementById('analyticsTerm') ? document.getElementById('analyticsTerm').value : 'all';
-            
+
             const targetUrl = typeof getNavUrl !== 'undefined'
                 ? getNavUrl('preview_executive', { year, term })
                 : `preview_executive.html?year=${year}&term=${term}`;
-                
+
             window.open(targetUrl, '_blank');
         }
-</script>
+    </script>
 </body>
+
 </html>
