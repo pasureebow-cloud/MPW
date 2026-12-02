@@ -21,8 +21,19 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">โลโก้โรงเรียน (รูปภาพ)</label>
-                        <input type="file" id="setting_school_logo" name="school_logo" accept="image/png, image/jpeg" class="w-full border-gray-300 rounded-md shadow-sm border p-1.5">
-                        <p class="text-xs text-gray-500 mt-1">ปล่อยว่างไว้หากไม่ต้องการเปลี่ยน</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-20 h-20 rounded-xl border border-blue-200 bg-white shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+                                <img id="current_logo" alt="ตัวอย่างโลโก้โรงเรียน" referrerpolicy="no-referrer" class="hidden w-full h-full object-contain p-1">
+                                <div id="current_logo_placeholder" class="text-gray-400 text-[11px] flex flex-col items-center justify-center text-center px-1">
+                                    <i class="fas fa-image text-xl mb-0.5"></i>
+                                    <span>ไม่มีโลโก้</span>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <input type="file" id="setting_school_logo" name="school_logo" accept="image/png, image/jpeg, image/webp" onchange="previewSchoolLogo(this)" class="w-full border-gray-300 rounded-md shadow-sm border p-1.5 text-sm">
+                                <p class="text-xs text-gray-500 mt-1">ปล่อยว่างไว้หากไม่ต้องการเปลี่ยน (รองรับ PNG, JPG, WebP)</p>
+                            </div>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อผู้อำนวยการ</label>
@@ -31,6 +42,99 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อรองผู้อำนวยการ</label>
                         <input type="text" id="setting_deputy_director_name" name="deputy_director_name" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-school focus:border-school border p-2" value="">
+                    </div>
+                    <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-4">
+                        <label class="block text-sm font-bold text-school mb-1">
+                            <i class="fas fa-pen-nib mr-1"></i> ลายเซ็นผู้อำนวยการโรงเรียน
+                        </label>
+                        <p class="text-xs text-gray-500 mb-3">วาดลายเซ็นในกรอบ หรืออัปโหลดไฟล์รูปลายเซ็น (แนะนำ PNG พื้นหลังใส)</p>
+                        <div class="flex flex-col items-center gap-3">
+                            <div class="canvas-container relative shadow-sm overflow-hidden shrink-0" style="width: 300px; height: 150px;">
+                                <canvas id="padDirectorSetting" width="300" height="150" class="cursor-crosshair"></canvas>
+                                <img id="padDirectorSettingPreview" src="" alt="ลายเซ็นผู้อำนวยการ" referrerpolicy="no-referrer"
+                                    class="hidden absolute inset-0 w-full h-full object-contain p-1.5 pointer-events-none bg-white">
+                            </div>
+                            <input type="file" id="uploadSignDirectorSetting" accept="image/png, image/jpeg, image/webp" class="hidden"
+                                onchange="handleSignatureUpload(this, 'directorSetting')">
+                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                <button type="button" onclick="document.getElementById('uploadSignDirectorSetting').click()"
+                                    class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-blue-700 bg-white border border-blue-200 hover:bg-blue-100 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                    <i class="fas fa-upload"></i> อัปโหลดรูปลายเซ็น
+                                </button>
+                                <button type="button" onclick="clearSignature('directorSetting')"
+                                    class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-red-500 bg-white border border-red-200 hover:bg-red-50 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                    <i class="fas fa-eraser"></i> ล้าง / ลบลายเซ็น
+                                </button>
+                            </div>
+                            <span id="director-setting-sign-status" class="text-xs text-gray-500">ยังไม่ได้บันทึกลายเซ็น</span>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-4">
+                        <label class="block text-sm font-bold text-school mb-1">
+                            <i class="fas fa-pen-nib mr-1"></i> ลายเซ็นรองผู้อำนวยการโรงเรียน
+                        </label>
+                        <p class="text-xs text-gray-500 mb-3">วาดลายเซ็นในกรอบ หรืออัปโหลดไฟล์รูปลายเซ็น (แนะนำ PNG พื้นหลังใส)</p>
+                        <div class="flex flex-col items-center gap-3">
+                            <div class="canvas-container relative shadow-sm overflow-hidden shrink-0" style="width: 300px; height: 150px;">
+                                <canvas id="padDeputyDirectorSetting" width="300" height="150" class="cursor-crosshair"></canvas>
+                                <img id="padDeputyDirectorSettingPreview" src="" alt="ลายเซ็นรองผู้อำนวยการ" referrerpolicy="no-referrer"
+                                    class="hidden absolute inset-0 w-full h-full object-contain p-1.5 pointer-events-none bg-white">
+                            </div>
+                            <input type="file" id="uploadSignDeputyDirectorSetting" accept="image/png, image/jpeg, image/webp" class="hidden"
+                                onchange="handleSignatureUpload(this, 'deputyDirectorSetting')">
+                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                <button type="button" onclick="document.getElementById('uploadSignDeputyDirectorSetting').click()"
+                                    class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-blue-700 bg-white border border-blue-200 hover:bg-blue-100 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                    <i class="fas fa-upload"></i> อัปโหลดรูปลายเซ็น
+                                </button>
+                                <button type="button" onclick="clearSignature('deputyDirectorSetting')"
+                                    class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-red-500 bg-white border border-red-200 hover:bg-red-50 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                    <i class="fas fa-eraser"></i> ล้าง / ลบลายเซ็น
+                                </button>
+                            </div>
+                            <span id="deputy-director-setting-sign-status" class="text-xs text-gray-500">ยังไม่ได้บันทึกลายเซ็น</span>
+                        </div>
+                    </div>
+
+                    <!-- การแจ้งเตือนอัตโนมัติ (Email / LINE Messaging API) -->
+                    <div class="md:col-span-2 bg-indigo-50/60 border border-indigo-100 rounded-xl p-4 space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold text-indigo-900">
+                                <i class="fas fa-bell mr-1.5 text-indigo-600"></i> การแจ้งเตือนอัตโนมัติ (Email / LINE Messaging API)
+                            </label>
+                            <p class="text-xs text-gray-500 mt-0.5">แจ้งเตือนเมื่อมีบันทึกการนิเทศใหม่ส่งถึงผู้บริหาร และแจ้งกลับครูเมื่อผู้บริหารลงนามรับทราบแล้ว</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-white rounded-lg border border-indigo-100 p-3 space-y-2.5">
+                                <label class="inline-flex items-center gap-2 text-sm font-semibold text-gray-800 cursor-pointer">
+                                    <input type="checkbox" id="setting_notify_email_enabled" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                                    <span><i class="fas fa-envelope text-blue-600 mr-1"></i> เปิดการแจ้งเตือนทางอีเมล</span>
+                                </label>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">อีเมลผู้บริหาร (สำหรับรับแจ้งเตือนบันทึกนิเทศใหม่)</label>
+                                    <input type="email" id="setting_notify_director_email" placeholder="director@school.ac.th"
+                                        class="w-full border-gray-300 rounded-md shadow-sm border p-2 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-lg border border-indigo-100 p-3 space-y-2.5">
+                                <label class="inline-flex items-center gap-2 text-sm font-semibold text-gray-800 cursor-pointer">
+                                    <input type="checkbox" id="setting_notify_line_enabled" class="w-4 h-4 rounded text-green-600 focus:ring-green-500 cursor-pointer">
+                                    <span><i class="fab fa-line text-green-600 mr-1"></i> เปิดการแจ้งเตือนผ่าน LINE Messaging API</span>
+                                </label>
+                                <div class="grid grid-cols-1 gap-2">
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-600 mb-1">Channel Access Token</label>
+                                        <input type="password" id="setting_notify_line_token" placeholder="วาง Channel Access Token ของ LINE OA"
+                                            class="w-full border-gray-300 rounded-md shadow-sm border p-2 text-xs focus:ring-green-500 focus:border-green-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-gray-600 mb-1">User ID หรือ Group ID ปลายทาง</label>
+                                        <input type="text" id="setting_notify_line_to" placeholder="เช่น Cxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                                            class="w-full border-gray-300 rounded-md shadow-sm border p-2 text-xs focus:ring-green-500 focus:border-green-500">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="mt-6">

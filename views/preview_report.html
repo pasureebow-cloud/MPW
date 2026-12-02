@@ -79,6 +79,47 @@
             height: 16px;
             width: 100%;
         }
+        .print-controls-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .toggle-sign-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+        @media print {
+            html, body {
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #fff !important;
+            }
+            .page {
+                width: 100% !important;
+                min-height: auto !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 10mm 12mm !important;
+                box-shadow: none !important;
+                border: none !important;
+                page-break-after: always;
+                break-after: page;
+            }
+            .page:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -140,9 +181,13 @@
     </div>
 
     <!-- เมนูคุมสำหรับการสั่งพิมพ์ (ไม่แสดงเมื่อพิมพ์จริง) -->
-    <div id="print-controls" class="no-print text-center hidden" style="margin-bottom: 10px; margin-top: 10px;">
-        <button onclick="window.close()" style="padding: 10px 20px; font-size: 16px; cursor: pointer; background: #6b7280; color: white; border: none; border-radius: 5px; font-family: 'Sarabun'; margin-right: 10px;">ปิดหน้านี้</button>
+    <div id="print-controls" class="no-print print-controls-bar text-center hidden" style="margin-bottom: 10px; margin-top: 10px;">
+        <button onclick="window.close()" style="padding: 10px 20px; font-size: 16px; cursor: pointer; background: #6b7280; color: white; border: none; border-radius: 5px; font-family: 'Sarabun';">ปิดหน้านี้</button>
         <button onclick="window.print()" style="padding: 10px 20px; font-size: 16px; cursor: pointer; background: #1e40af; color: white; border: none; border-radius: 5px; font-family: 'Sarabun';">พิมพ์ / บันทึก PDF</button>
+        <label id="toggle-director-sign-wrap" class="no-print toggle-sign-label hidden" style="font-family: 'Sarabun'; font-size: 15px; background: white; padding: 8px 14px; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;">
+            <input type="checkbox" id="toggle-director-sign" checked onchange="toggleDirectorSignaturePreview(this.checked)" style="width: 16px; height: 16px; cursor: pointer;">
+            <span>แสดงลายเซ็นผู้บริหาร</span>
+        </label>
     </div>
 
     <!-- คอนเทนเนอร์สำหรับเรนเดอร์เอกสารตามหน้าแบบ A4 -->
@@ -213,6 +258,9 @@
 
                 const schoolName = globalSettings.school_name || 'ชื่อโรงเรียน';
                 const directorName = globalSettings.director_name || 'ผู้อำนวยการโรงเรียน';
+                const deputyDirectorName = globalSettings.deputy_director_name || 'รองผู้อำนวยการโรงเรียน';
+                const directorSignatureSetting = globalSettings.director_signature || '';
+                const deputyDirectorSignatureSetting = globalSettings.deputy_director_signature || '';
                 const schoolLogo = globalSettings.school_logo || '';
 
                 // ตั้งค่า Favicon
@@ -684,21 +732,51 @@
                     }
 
                     if (fileId) {
-                        const u1 = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
-                        const u2 = `https://lh3.googleusercontent.com/d/${fileId}`;
+                        const u1 = `https://lh3.googleusercontent.com/d/${fileId}`;
+                        const u2 = `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
                         const u3 = `https://drive.google.com/uc?export=view&id=${fileId}`;
-                        return `<img class="${imgClass}" style="${imgStyle}" src="${u1}" onerror="if(this.dataset.t!=='1'){this.dataset.t='1';this.src='${u2}';}else if(this.dataset.t==='1'){this.dataset.t='2';this.src='${u3}';}">`;
+                        return `<img referrerpolicy="no-referrer" class="${imgClass}" style="${imgStyle}" src="${u1}" onerror="if(this.dataset.t!=='1'){this.dataset.t='1';this.src='${u2}';}else if(this.dataset.t==='1'){this.dataset.t='2';this.src='${u3}';}">`;
                     }
 
                     let finalSrc = cleanUrl;
                     if (!cleanUrl.startsWith('data:') && !cleanUrl.startsWith('http') && !cleanUrl.startsWith('/') && !cleanUrl.startsWith('../')) {
                         finalSrc = '../' + cleanUrl;
                     }
-                    return `<img class="${imgClass}" style="${imgStyle}" src="${finalSrc}">`;
+                    return `<img referrerpolicy="no-referrer" class="${imgClass}" style="${imgStyle}" src="${finalSrc}">`;
                 }
 
                 const signObserverRaw = record.sign_observer || record.signObserver || record.sign_observer_url || record.observer_signature || '';
                 const signTeacherRaw = record.sign_teacher || record.signTeacher || record.sign_teacher_url || record.teacher_signature || '';
+
+                // รองผู้อำนวยการฝ่ายวิชาการ
+                const signDeputyPerReport = record.sign_deputy_director || record.signDeputyDirector || '';
+                const effectiveDeputySign = signDeputyPerReport || deputyDirectorSignatureSetting || '';
+                const deputyAck = record.deputy_director_ack === true || String(record.deputy_director_ack || '').trim().toLowerCase() === 'true' || String(record.deputy_director_ack || '').trim() === '1' || Boolean(signDeputyPerReport);
+                const deputyCommentRaw = String(record.deputy_director_comment || record.deputyDirectorComment || '').trim();
+                const safeDeputyComment = deputyCommentRaw
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/\n/g, '<br>');
+                const deputyCommentBlock = safeDeputyComment
+                    ? `<div style="margin-left: 40px; margin-top: 6px; margin-bottom: 8px; color: #1e40af; line-height: 1.6;">${safeDeputyComment}</div>`
+                    : `<div class="line-blank" style="height: 24px;"></div><div class="line-blank" style="height: 24px;"></div>`;
+
+                // ผู้อำนวยการโรงเรียน
+                const signDirectorPerReport = record.sign_director || record.signDirector || '';
+                const effectiveDirectorSign = signDirectorPerReport || directorSignatureSetting || '';
+                const directorAck = record.director_ack === true || String(record.director_ack || '').trim().toLowerCase() === 'true' || String(record.director_ack || '').trim() === '1' || Boolean(signDirectorPerReport);
+                const directorCommentRaw = String(record.director_comment || record.directorComment || '').trim();
+                const safeDirectorComment = directorCommentRaw
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/\n/g, '<br>');
+                const directorCommentBlock = safeDirectorComment
+                    ? `<div style="margin-left: 40px; margin-top: 6px; margin-bottom: 8px; color: #1e40af; line-height: 1.6;">${safeDirectorComment}</div>`
+                    : `<div class="line-blank" style="height: 24px;"></div><div class="line-blank" style="height: 24px;"></div>`;
+
+                const hasAnyExecutiveSign = Boolean(effectiveDeputySign || effectiveDirectorSign);
 
                 pagesHtml += `
                 <div class="page">
@@ -709,55 +787,84 @@
                         
                         ${suggestionsBlock}
                         
-                        <div style="margin-top: 40px; display: flex; justify-content: flex-end; padding-right: 10%;">
+                        <div style="margin-top: 22px; display: flex; justify-content: flex-end; padding-right: 10%;">
                             <div style="text-align: center; position: relative;">
-                                ${signObserverRaw ? renderImageTag(signObserverRaw, 'height: 60px; max-width: 140px; position: absolute; bottom: 55px; left: 50%; transform: translateX(-50%); z-index: 1;') : ''}
-                                <div style="height: 40px;"></div>
+                                ${signObserverRaw ? renderImageTag(signObserverRaw, 'height: 50px; max-width: 140px; object-fit: contain; mix-blend-mode: multiply; position: absolute; bottom: 52px; left: 55%; transform: translateX(-50%); z-index: 1;') : ''}
+                                <div style="height: 36px;"></div>
                                 ลงชื่อ <span class="dotted" style="width: 200px; border-bottom: 1px solid #000;"></span><br>
-                                <div style="margin-top: 5px;">
+                                <div style="margin-top: 4px;">
                                     ( <span class="font-bold">${record.observer || '-'}</span> )
                                 </div>
-                                <div style="margin-top: 5px;">ผู้นิเทศ/ผู้ประเมิน</div>
+                                <div style="margin-top: 3px;">ผู้นิเทศ/ผู้ประเมิน</div>
                             </div>
                         </div>
                         
-                        <div style="margin-top: 30px;">
-                            <p class="font-bold mb-4">บันทึกของผู้รับการนิเทศ</p>
-                            <div style="margin-left: 40px; margin-bottom: 5px;">
+                        <div style="margin-top: 20px;">
+                            <p class="font-bold mb-2">บันทึกของผู้รับการนิเทศ</p>
+                            <div style="margin-left: 40px; margin-bottom: 4px;">
                                 <span class="checkbox font-bold text-blue-600">${signTeacherRaw ? '✓' : ''}</span> ได้รับทราบผลการนิเทศแล้ว เมื่อวันที่ <span class="${signTeacherRaw ? 'font-bold text-blue-600' : 'dotted'}" style="width: 300px; text-align:center; display:inline-block;">${signTeacherRaw ? formatDateThai(record.date) : ''}</span>
                             </div>
                             <div class="text-center" style="margin-left: 40%; position: relative;">
-                                ${signTeacherRaw ? renderImageTag(signTeacherRaw, 'height: 60px; max-width: 140px; position: absolute; bottom: 55px; left: 50%; transform: translateX(-50%); z-index: 1;') : ''}
-                                <div style="height: 40px;"></div>
+                                ${signTeacherRaw ? renderImageTag(signTeacherRaw, 'height: 50px; max-width: 140px; object-fit: contain; mix-blend-mode: multiply; position: absolute; bottom: 52px; left: 55%; transform: translateX(-50%); z-index: 1;') : ''}
+                                <div style="height: 36px;"></div>
                                 ลงชื่อ <span class="dotted" style="width: 200px; border-bottom: 1px solid #000;"></span><br>
-                                <div style="margin-top: 5px;">
+                                <div style="margin-top: 4px;">
                                     ( <span class="font-bold">${record.teacher || '-'}</span> )
                                 </div>
-                                <div style="margin-top: 5px;">ผู้รับการนิเทศ</div>
+                                <div style="margin-top: 3px;">ผู้รับการนิเทศ</div>
                             </div>
                         </div>
-                        
-                        <div style="margin-top: 30px;">
-                            <p class="font-bold mb-4">ความคิดเห็นของผู้บริหาร</p>
-                            <div style="margin-left: 40px; margin-bottom: 5px;">
-                                <span class="checkbox"></span> รับทราบ
+
+                        <div style="margin-top: 20px;">
+                            <p class="font-bold mb-2">ความคิดเห็นของรองผู้อำนวยการฝ่ายวิชาการ</p>
+                            <div style="margin-left: 40px; margin-bottom: 4px;">
+                                <span class="checkbox font-bold text-blue-600">${deputyAck ? '✓' : ''}</span> รับทราบ
                             </div>
-                            <div class="line-blank"></div>
-                            <div class="line-blank"></div>
-                            <div class="line-blank"></div>
+                            ${deputyCommentBlock}
                             
-                            <div style="margin-top: 40px; display: flex; justify-content: flex-end; padding-right: 10%;">
+                            <div style="margin-top: 18px; display: flex; justify-content: flex-end; padding-right: 6%;">
                                 <table style="border: none; border-collapse: collapse;">
                                     <tr>
                                         <td style="border: none; text-align: right; padding: 0 5px 0 0; vertical-align: bottom;">ลงชื่อ</td>
-                                        <td style="border: none; text-align: center; vertical-align: bottom; padding: 0;">
-                                             <div class="dotted" style="width: 200px;"></div>
+                                        <td style="border: none; text-align: center; vertical-align: bottom; padding: 0; position: relative;">
+                                             ${effectiveDeputySign ? renderImageTag(effectiveDeputySign, 'height: 50px; max-width: 140px; object-fit: contain; mix-blend-mode: multiply; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 1;', 'director-signature-img') : ''}
+                                             <div style="height: 38px;"></div>
+                                             <div class="dotted" style="width: 190px;"></div>
+                                        </td>
+                                        <td style="border: none; text-align: left; padding: 0 0 0 5px; vertical-align: bottom;">รองผู้อำนวยการฝ่ายวิชาการ</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: none;"></td>
+                                        <td style="border: none; text-align: center; padding-top: 6px;">
+                                            ( ${deputyDirectorName} )
+                                        </td>
+                                        <td style="border: none;"></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <p class="font-bold mb-2">ความคิดเห็นของผู้อำนวยการโรงเรียน</p>
+                            <div style="margin-left: 40px; margin-bottom: 4px;">
+                                <span class="checkbox font-bold text-blue-600">${directorAck ? '✓' : ''}</span> รับทราบ
+                            </div>
+                            ${directorCommentBlock}
+                            
+                            <div style="margin-top: 18px; display: flex; justify-content: flex-end; padding-right: 6%;">
+                                <table style="border: none; border-collapse: collapse;">
+                                    <tr>
+                                        <td style="border: none; text-align: right; padding: 0 5px 0 0; vertical-align: bottom;">ลงชื่อ</td>
+                                        <td style="border: none; text-align: center; vertical-align: bottom; padding: 0; position: relative;">
+                                             ${effectiveDirectorSign ? renderImageTag(effectiveDirectorSign, 'height: 50px; max-width: 140px; object-fit: contain; mix-blend-mode: multiply; position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 1;', 'director-signature-img') : ''}
+                                             <div style="height: 38px;"></div>
+                                             <div class="dotted" style="width: 190px;"></div>
                                         </td>
                                         <td style="border: none; text-align: left; padding: 0 0 0 5px; vertical-align: bottom;">ผู้อำนวยการโรงเรียน</td>
                                     </tr>
                                     <tr>
                                         <td style="border: none;"></td>
-                                        <td style="border: none; text-align: center; padding-top: 10px;">
+                                        <td style="border: none; text-align: center; padding-top: 6px;">
                                             ( ${directorName} )
                                         </td>
                                         <td style="border: none;"></td>
@@ -805,7 +912,14 @@
                 // ดันโค้ด HTML หน้าทั้งหมดเข้า Container และลบหน้าโหลด
                 docContainer.innerHTML = pagesHtml;
                 document.getElementById('loading-view').classList.add('hidden');
-                document.getElementById('print-controls').classList.remove('hidden');
+                const printControls = document.getElementById('print-controls');
+                printControls.classList.remove('hidden');
+                if (hasAnyExecutiveSign) {
+                    const toggleWrap = document.getElementById('toggle-director-sign-wrap');
+                    if (toggleWrap) {
+                        toggleWrap.classList.remove('hidden');
+                    }
+                }
                 docContainer.classList.remove('hidden');
 
                 // เริ่มกระบวนการปริ้นต์เอกสารโดยอัตโนมัติ
@@ -886,6 +1000,13 @@
             });
 
             return { html, nextIndex: currentItemIndex };
+        }
+
+        // สลับการแสดงลายเซ็นผู้บริหารก่อนพิมพ์
+        function toggleDirectorSignaturePreview(show) {
+            document.querySelectorAll('.director-signature-img').forEach(img => {
+                img.style.display = show ? '' : 'none';
+            });
         }
 
         // จัดรูปแบบวันที่ภาษาไทย

@@ -490,12 +490,577 @@
 // ================= Global State & Auth =================
         let configData = { items: [] };
         let signTeacher, signObserver;
+        let signDirectorSetting = null, signDeputyDirectorSetting = null, signDirectorModal = null, signMyExecSig = null;
+        window.savedDirectorSignature = '';
+        window.savedDeputyDirectorSignature = '';
+        let clearDirectorSettingFlag = false;
+        let clearDeputyDirectorSettingFlag = false;
+        let clearMyExecSigFlag = false;
+        let currentModalDirectorSignUrl = '';
+        let clearDirectorModalFlag = false;
+        window.reportDataMap = {};
+
+        function isExecutiveUser() {
+            return window.userRole === 'admin' || window.userRole === 'director' || window.userRole === 'deputy_director';
+        }
+
+        const uploadedSignatures = {
+            teacher: null,
+            observer: null,
+            editTeacher: null,
+            editObserver: null,
+            directorSetting: null,
+            deputyDirectorSetting: null,
+            directorModal: null,
+            myExecSig: null
+        };
+
+        function getSignatureContext(target) {
+            switch (target) {
+                case 'teacher':
+                    return { pad: signTeacher, previewId: 'padTeacherPreview', inputId: 'uploadSignTeacher', isEdit: false, role: 'teacher' };
+                case 'observer':
+                    return { pad: signObserver, previewId: 'padObserverPreview', inputId: 'uploadSignObserver', isEdit: false, role: 'observer' };
+                case 'editTeacher':
+                    return { pad: editSignTeacher, previewId: 'editPadTeacherPreview', inputId: 'uploadEditSignTeacher', isEdit: true, role: 'teacher' };
+                case 'editObserver':
+                    return { pad: editSignObserver, previewId: 'editPadObserverPreview', inputId: 'uploadEditSignObserver', isEdit: true, role: 'observer' };
+                case 'directorSetting':
+                    return { pad: signDirectorSetting, previewId: 'padDirectorSettingPreview', inputId: 'uploadSignDirectorSetting', isEdit: false, role: 'directorSetting' };
+                case 'deputyDirectorSetting':
+                    return { pad: signDeputyDirectorSetting, previewId: 'padDeputyDirectorSettingPreview', inputId: 'uploadSignDeputyDirectorSetting', isEdit: false, role: 'deputyDirectorSetting' };
+                case 'directorModal':
+                    return { pad: signDirectorModal, previewId: 'padDirectorModalPreview', inputId: 'uploadSignDirectorModal', isEdit: false, role: 'directorModal' };
+                case 'myExecSig':
+                    return { pad: signMyExecSig, previewId: 'padMyExecSigPreview', inputId: 'uploadMyExecSig', isEdit: false, role: 'myExecSig' };
+                default:
+                    return null;
+            }
+        }
+
+        function extractDriveFileId(url) {
+            if (!url || typeof url !== 'string') return '';
+            const cleanUrl = url.trim();
+            if (cleanUrl.includes('drive.google.com')) {
+                if (cleanUrl.includes('id=')) return cleanUrl.split('id=')[1].split('&')[0];
+                if (cleanUrl.includes('/file/d/')) return cleanUrl.split('/file/d/')[1].split('/')[0];
+            } else if (cleanUrl.includes('lh3.googleusercontent.com/d/')) {
+                return cleanUrl.split('lh3.googleusercontent.com/d/')[1].split('?')[0].split('=')[0];
+            }
+            return '';
+        }
+
+        function setDriveImageWithFallback(imgEl, rawUrl) {
+            if (!imgEl) return;
+            imgEl.onerror = null;
+            imgEl.referrerPolicy = 'no-referrer';
+
+            if (!rawUrl || typeof rawUrl !== 'string' || !rawUrl.trim()) {
+                imgEl.removeAttribute('src');
+                imgEl.classList.add('hidden');
+                return;
+            }
+
+            const cleanUrl = rawUrl.trim();
+            const fileId = extractDriveFileId(cleanUrl);
+            if (!fileId) {
+                let srcPath = cleanUrl;
+                if (!srcPath.startsWith('data:') && !srcPath.startsWith('http') && !srcPath.startsWith('/') && !srcPath.startsWith('../')) {
+                    srcPath = '../' + srcPath;
+                }
+                imgEl.src = srcPath;
+                imgEl.classList.remove('hidden');
+                return;
+            }
+
+            const candidates = [
+                `https://lh3.googleusercontent.com/d/${fileId}`,
+                `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`,
+                `https://drive.google.com/uc?export=view&id=${fileId}`
+            ];
+            let attempt = 0;
+            let retried = false;
+
+            imgEl.onerror = function () {
+                attempt++;
+                if (attempt < candidates.length) {
+                    imgEl.src = candidates[attempt];
+                } else if (!retried) {
+                    retried = true;
+                    setTimeout(() => {
+                        imgEl.src = `https://lh3.googleusercontent.com/d/${fileId}?t=${Date.now()}`;
+                    }, 2000);
+                }
+            };
+
+            imgEl.src = candidates[0];
+            imgEl.classList.remove('hidden');
+        }
+
+        function setDirectorSettingStatus(html) {
+            const el = document.getElementById('director-setting-sign-status');
+            if (el) el.innerHTML = html;
+        }
+
+        function setDeputyDirectorSettingStatus(html) {
+            const el = document.getElementById('deputy-director-setting-sign-status');
+            if (el) el.innerHTML = html;
+        }
+
+        function initDirectorSettingSignature() {
+            const cDir = document.getElementById('padDirectorSetting');
+            if (cDir && !signDirectorSetting) {
+                signDirectorSetting = new SignaturePad(cDir, { backgroundColor: 'rgb(255, 255, 255)', penColor: 'rgb(30, 64, 175)' });
+                attachSignaturePadListeners(signDirectorSetting, 'directorSetting');
+            }
+            const cDepDir = document.getElementById('padDeputyDirectorSetting');
+            if (cDepDir && !signDeputyDirectorSetting) {
+                signDeputyDirectorSetting = new SignaturePad(cDepDir, { backgroundColor: 'rgb(255, 255, 255)', penColor: 'rgb(30, 64, 175)' });
+                attachSignaturePadListeners(signDeputyDirectorSetting, 'deputyDirectorSetting');
+            }
+        }
+
+        function initDirectorModalSignature() {
+            const cDirModal = document.getElementById('padDirectorModal');
+            if (cDirModal && !signDirectorModal) {
+                signDirectorModal = new SignaturePad(cDirModal, { backgroundColor: 'rgb(255, 255, 255)', penColor: 'rgb(30, 64, 175)' });
+                attachSignaturePadListeners(signDirectorModal, 'directorModal');
+            }
+        }
+
+        function attachSignaturePadListeners(pad, target) {
+            if (!pad || typeof pad.addEventListener !== 'function') return;
+            pad.addEventListener('beginStroke', () => {
+                const ctx = getSignatureContext(target);
+                if (!ctx) return;
+                uploadedSignatures[target] = null;
+                const previewImg = document.getElementById(ctx.previewId);
+                if (previewImg) {
+                    previewImg.onerror = null;
+                    previewImg.removeAttribute('src');
+                    previewImg.classList.add('hidden');
+                }
+                const fileInput = document.getElementById(ctx.inputId);
+                if (fileInput) fileInput.value = '';
+
+                if (target === 'directorSetting') {
+                    clearDirectorSettingFlag = false;
+                    setDirectorSettingStatus('<span class="text-blue-600 font-semibold"><i class="fas fa-pen mr-1"></i>วาดลายเซ็นใหม่แล้ว (กดบันทึกข้อมูลทั่วไปเพื่อยืนยัน)</span>');
+                } else if (target === 'deputyDirectorSetting') {
+                    clearDeputyDirectorSettingFlag = false;
+                    setDeputyDirectorSettingStatus('<span class="text-blue-600 font-semibold"><i class="fas fa-pen mr-1"></i>วาดลายเซ็นใหม่แล้ว (กดบันทึกข้อมูลทั่วไปเพื่อยืนยัน)</span>');
+                } else if (target === 'directorModal') {
+                    clearDirectorModalFlag = false;
+                } else if (target === 'myExecSig') {
+                    clearMyExecSigFlag = false;
+                }
+            });
+        }
+
+        function handleSignatureUpload(input, target) {
+            if (!input || !input.files || !input.files[0]) return;
+            const file = input.files[0];
+
+            if (!file.type || !file.type.startsWith('image/')) {
+                Swal.fire('ไฟล์ไม่ถูกต้อง', 'กรุณาเลือกไฟล์รูปภาพ (PNG, JPG, WebP) เท่านั้น', 'warning');
+                input.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const outW = 600;
+                    const outH = 300;
+                    const padPx = 12;
+                    const offCanvas = document.createElement('canvas');
+                    offCanvas.width = outW;
+                    offCanvas.height = outH;
+                    const offCtx = offCanvas.getContext('2d');
+                    offCtx.clearRect(0, 0, outW, outH);
+
+                    const scale = Math.min((outW - padPx * 2) / img.width, (outH - padPx * 2) / img.height);
+                    const drawW = img.width * scale;
+                    const drawH = img.height * scale;
+                    const dx = (outW - drawW) / 2;
+                    const dy = (outH - drawH) / 2;
+
+                    offCtx.imageSmoothingEnabled = true;
+                    offCtx.imageSmoothingQuality = 'high';
+                    offCtx.drawImage(img, dx, dy, drawW, drawH);
+
+                    const fittedDataUrl = offCanvas.toDataURL('image/png');
+                    const ctx = getSignatureContext(target);
+                    if (!ctx) return;
+
+                    if (ctx.pad) ctx.pad.clear();
+                    uploadedSignatures[target] = fittedDataUrl;
+
+                    const previewImg = document.getElementById(ctx.previewId);
+                    if (previewImg) {
+                        previewImg.onerror = null;
+                        previewImg.src = fittedDataUrl;
+                        previewImg.classList.remove('hidden');
+                    }
+
+                    if (target === 'directorSetting') {
+                        clearDirectorSettingFlag = false;
+                        setDirectorSettingStatus('<span class="text-blue-600 font-semibold"><i class="fas fa-upload mr-1"></i>อัปโหลดลายเซ็นใหม่แล้ว (กดบันทึกข้อมูลทั่วไปเพื่อยืนยัน)</span>');
+                    } else if (target === 'deputyDirectorSetting') {
+                        clearDeputyDirectorSettingFlag = false;
+                        setDeputyDirectorSettingStatus('<span class="text-blue-600 font-semibold"><i class="fas fa-upload mr-1"></i>อัปโหลดลายเซ็นใหม่แล้ว (กดบันทึกข้อมูลทั่วไปเพื่อยืนยัน)</span>');
+                    } else if (target === 'directorModal') {
+                        clearDirectorModalFlag = false;
+                    } else if (target === 'myExecSig') {
+                        clearMyExecSigFlag = false;
+                    }
+                };
+                img.onerror = function () {
+                    Swal.fire('ไม่สามารถอ่านรูปภาพได้', 'กรุณาลองเลือกไฟล์รูปภาพลายเซ็นใหม่อีกครั้ง', 'error');
+                    input.value = '';
+                };
+                img.src = e.target.result;
+            };
+            reader.onerror = function () {
+                Swal.fire('ไม่สามารถอ่านไฟล์ได้', 'เกิดข้อผิดพลาดระหว่างการอ่านไฟล์', 'error');
+                input.value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearSignature(target) {
+            const ctx = getSignatureContext(target);
+            if (!ctx) return;
+            if (ctx.pad) ctx.pad.clear();
+            uploadedSignatures[target] = null;
+
+            const previewImg = document.getElementById(ctx.previewId);
+            if (previewImg) {
+                previewImg.onerror = null;
+                previewImg.removeAttribute('src');
+                previewImg.classList.add('hidden');
+            }
+            const fileInput = document.getElementById(ctx.inputId);
+            if (fileInput) fileInput.value = '';
+
+            if (ctx.isEdit) {
+                if (ctx.role === 'teacher') originalSignTeacher = '';
+                if (ctx.role === 'observer') originalSignObserver = '';
+            } else if (target === 'directorSetting') {
+                clearDirectorSettingFlag = true;
+                setDirectorSettingStatus('<span class="text-red-500 font-semibold"><i class="fas fa-trash-alt mr-1"></i>จะลบลายเซ็นเดิมเมื่อกดบันทึกข้อมูลทั่วไป</span>');
+            } else if (target === 'deputyDirectorSetting') {
+                clearDeputyDirectorSettingFlag = true;
+                setDeputyDirectorSettingStatus('<span class="text-red-500 font-semibold"><i class="fas fa-trash-alt mr-1"></i>จะลบลายเซ็นเดิมเมื่อกดบันทึกข้อมูลทั่วไป</span>');
+            } else if (target === 'directorModal') {
+                clearDirectorModalFlag = true;
+                currentModalDirectorSignUrl = '';
+            } else if (target === 'myExecSig') {
+                clearMyExecSigFlag = true;
+            }
+        }
+
+        function loadDirectorSignModalFieldsForRole(row, role) {
+            const isDeputy = role === 'deputy_director';
+            const ackVal = isDeputy ? row.deputy_director_ack : row.director_ack;
+            const signVal = isDeputy ? (row.sign_deputy_director || '') : (row.sign_director || '');
+            const commentVal = isDeputy ? (row.deputy_director_comment || '') : (row.director_comment || '');
+            const hasExisting = Boolean(ackVal || signVal || commentVal);
+
+            document.getElementById('directorAckCheckbox').checked = hasExisting
+                ? (ackVal === true || String(ackVal).toLowerCase() === 'true')
+                : true;
+            document.getElementById('directorCommentInput').value = commentVal;
+
+            clearDirectorModalFlag = false;
+            currentModalDirectorSignUrl = signVal;
+            loadSignatureToPad(signDirectorModal, currentModalDirectorSignUrl, 'directorModal');
+        }
+
+        function onDirectorSignerRoleChange() {
+            const id = document.getElementById('directorSignReportId').value;
+            const row = window.reportDataMap[String(id)];
+            const roleSelect = document.getElementById('directorSignerRoleSelect');
+            if (!row || !roleSelect) return;
+            loadDirectorSignModalFieldsForRole(row, roleSelect.value);
+        }
+
+        function openDirectorSignModal(reportId) {
+            const row = window.reportDataMap[String(reportId)];
+            if (!row) {
+                Swal.fire('ไม่พบข้อมูล', 'กรุณารีเฟรชรายการรายงานแล้วลองใหม่อีกครั้ง', 'warning');
+                return;
+            }
+
+            const modal = document.getElementById('directorSignModal');
+            if (!modal) return;
+
+            document.getElementById('directorSignReportId').value = row.id;
+            document.getElementById('directorSignTeacherName').textContent = row.teacher || '-';
+            document.getElementById('directorSignSubject').textContent = row.subject || '-';
+            document.getElementById('directorSignDate').textContent = formatDateThai(row.date);
+
+            const roleSelect = document.getElementById('directorSignerRoleSelect');
+            let defaultRole = 'director';
+            if (window.userRole === 'deputy_director') {
+                defaultRole = 'deputy_director';
+                if (roleSelect) roleSelect.disabled = true;
+            } else if (window.userRole === 'director') {
+                defaultRole = 'director';
+                if (roleSelect) roleSelect.disabled = true;
+            } else {
+                if (roleSelect) roleSelect.disabled = false;
+                defaultRole = (!row.sign_deputy_director && !row.deputy_director_ack) ? 'deputy_director' : 'director';
+            }
+            if (roleSelect) roleSelect.value = defaultRole;
+
+            modal.classList.remove('hidden');
+            initDirectorModalSignature();
+            loadDirectorSignModalFieldsForRole(row, defaultRole);
+        }
+
+        function hideDirectorSignModal() {
+            const modal = document.getElementById('directorSignModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function useSavedDirectorSignature(signerRole = 'director') {
+            const isDeputy = signerRole === 'deputy_director';
+            const savedUrl = isDeputy ? window.savedDeputyDirectorSignature : window.savedDirectorSignature;
+            const label = isDeputy ? 'รองผู้อำนวยการ' : 'ผู้อำนวยการ';
+
+            if (!savedUrl) {
+                Swal.fire(
+                    `ยังไม่มีลายเซ็น${label}ในตั้งค่าระบบ`,
+                    `กรุณาให้ผู้ดูแลระบบบันทึก/อัปโหลดลายเซ็น${label}ในเมนู "ตั้งค่าระบบ > ข้อมูลทั่วไป" ก่อน หรือสามารถวาด/อัปโหลดในหน้านี้ได้ทันทีครับ`,
+                    'info'
+                );
+                return;
+            }
+            const roleSelect = document.getElementById('directorSignerRoleSelect');
+            if (roleSelect) roleSelect.value = isDeputy ? 'deputy_director' : 'director';
+
+            if (signDirectorModal) signDirectorModal.clear();
+            uploadedSignatures.directorModal = null;
+            clearDirectorModalFlag = false;
+            currentModalDirectorSignUrl = savedUrl;
+
+            const fileInput = document.getElementById('uploadSignDirectorModal');
+            if (fileInput) fileInput.value = '';
+
+            const previewImg = document.getElementById('padDirectorModalPreview');
+            if (previewImg) {
+                setDriveImageWithFallback(previewImg, savedUrl);
+            }
+        }
+
+        function saveDirectorSign(e) {
+            e.preventDefault();
+            const id = document.getElementById('directorSignReportId').value;
+            if (!id) return;
+
+            const directorAck = document.getElementById('directorAckCheckbox').checked;
+            const directorComment = document.getElementById('directorCommentInput').value.trim();
+            const roleSelect = document.getElementById('directorSignerRoleSelect');
+            const directorSignerRole = roleSelect ? roleSelect.value : 'director';
+
+            let signData = '';
+            if (uploadedSignatures.directorModal) {
+                signData = uploadedSignatures.directorModal;
+            } else if (signDirectorModal && !signDirectorModal.isEmpty()) {
+                signData = signDirectorModal.toDataURL();
+            } else if (clearDirectorModalFlag) {
+                signData = '';
+            } else {
+                signData = currentModalDirectorSignUrl || '';
+            }
+
+            Swal.fire({ title: 'กำลังบันทึกการลงนาม...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+            fetch('../api/api.php?action=signDirector', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id: id,
+                    director_ack: directorAck,
+                    director_comment: directorComment,
+                    director_signer_role: directorSignerRole,
+                    sign_director: signData,
+                    clear_signature: clearDirectorModalFlag && !signData
+                })
+            })
+            .then(res => res.json())
+            .then(res => {
+                if (res.success) {
+                    hideDirectorSignModal();
+                    Swal.fire('สำเร็จ', res.message || 'บันทึกการลงนามผู้บริหารเรียบร้อยแล้ว', 'success');
+                    loadReportData();
+                    if (typeof loadDashboardStats === 'function') loadDashboardStats();
+                } else {
+                    Swal.fire('ข้อผิดพลาด', res.message || 'ไม่สามารถบันทึกข้อมูลได้', 'error');
+                }
+            })
+            .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+        }
+
+        function openExecutiveSummaryPreview() {
+            const yearEl = document.getElementById('analyticsYear') || document.getElementById('filterYear');
+            const termEl = document.getElementById('analyticsTerm') || document.getElementById('filterTerm');
+            const year = (yearEl && yearEl.value) ? yearEl.value : 'all';
+            const term = (termEl && termEl.value) ? termEl.value : 'all';
+            window.open(`preview_executive.html?year=${encodeURIComponent(year)}&term=${encodeURIComponent(term)}`, '_blank');
+        }
+
+        function openExecutiveSignatureSettings() {
+            const modal = document.getElementById('myExecutiveSignatureModal');
+            if (!modal) {
+                if (window.userRole === 'admin') switchView('settings');
+                return;
+            }
+            const roleWrap = document.getElementById('myExecRoleSelectorWrap');
+            const roleSelect = document.getElementById('myExecSignatureRole');
+            if (window.userRole === 'admin') {
+                if (roleWrap) roleWrap.classList.remove('hidden');
+            } else {
+                if (roleWrap) roleWrap.classList.add('hidden');
+                if (roleSelect) roleSelect.value = window.userRole === 'deputy_director' ? 'deputy_director' : 'director';
+            }
+
+            modal.classList.remove('hidden');
+            const cMyExec = document.getElementById('padMyExecSig');
+            if (cMyExec && !signMyExecSig) {
+                signMyExecSig = new SignaturePad(cMyExec, { backgroundColor: 'rgb(255, 255, 255)', penColor: 'rgb(30, 64, 175)' });
+                attachSignaturePadListeners(signMyExecSig, 'myExecSig');
+            }
+            loadMyExecutiveSignaturePreview();
+        }
+
+        function hideMyExecutiveSignatureModal() {
+            const modal = document.getElementById('myExecutiveSignatureModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function loadMyExecutiveSignaturePreview() {
+            const roleSelect = document.getElementById('myExecSignatureRole');
+            const targetRole = (window.userRole === 'deputy_director')
+                ? 'deputy_director'
+                : (window.userRole === 'director' ? 'director' : (roleSelect ? roleSelect.value : 'director'));
+            const labelEl = document.getElementById('myExecSignatureLabel');
+            if (labelEl) {
+                labelEl.textContent = targetRole === 'deputy_director' ? 'ลายเซ็นรองผู้อำนวยการโรงเรียน' : 'ลายเซ็นผู้อำนวยการโรงเรียน';
+            }
+            clearMyExecSigFlag = false;
+            const currentUrl = targetRole === 'deputy_director' ? window.savedDeputyDirectorSignature : window.savedDirectorSignature;
+            loadSignatureToPad(signMyExecSig, currentUrl, 'myExecSig');
+        }
+
+        function saveMyExecutiveSignature(e) {
+            e.preventDefault();
+            const roleSelect = document.getElementById('myExecSignatureRole');
+            const targetRole = (window.userRole === 'deputy_director')
+                ? 'deputy_director'
+                : (window.userRole === 'director' ? 'director' : (roleSelect ? roleSelect.value : 'director'));
+
+            let sigData = '';
+            if (uploadedSignatures.myExecSig) {
+                sigData = uploadedSignatures.myExecSig;
+            } else if (signMyExecSig && !signMyExecSig.isEmpty()) {
+                sigData = signMyExecSig.toDataURL();
+            }
+
+            if (!sigData && !clearMyExecSigFlag) {
+                Swal.fire('แจ้งเตือน', 'กรุณาวาดหรืออัปโหลดรูปลายเซ็นใหม่ หรือกดล้างลายเซ็นก่อนบันทึกครับ', 'info');
+                return;
+            }
+
+            Swal.fire({ title: 'กำลังบันทึกลายเซ็น...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+            fetch('../api/api.php?action=saveExecutiveSignature', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    target_role: targetRole,
+                    signature: sigData,
+                    clear_signature: clearMyExecSigFlag && !sigData
+                })
+            })
+            .then(res => res.json())
+            .then(res => {
+                if (res.success) {
+                    const newUrl = (res.data && res.data.url) ? res.data.url : '';
+                    if (targetRole === 'deputy_director') {
+                        window.savedDeputyDirectorSignature = newUrl;
+                    } else {
+                        window.savedDirectorSignature = newUrl;
+                    }
+                    hideMyExecutiveSignatureModal();
+                    Swal.fire('สำเร็จ', res.message || 'บันทึกลายเซ็นเรียบร้อยแล้ว', 'success');
+                    if (typeof loadGeneralSettings === 'function') loadGeneralSettings();
+                } else {
+                    Swal.fire('ข้อผิดพลาด', res.message || 'ไม่สามารถบันทึกลายเซ็นได้', 'error');
+                }
+            })
+            .catch(err => Swal.fire('ข้อผิดพลาด', err.message, 'error'));
+        }
 
         const toBase64 = file => new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.readAsDataURL(file);
             reader.onload = () => resolve(reader.result);
             reader.onerror = error => reject(error);
+        });
+
+        // บีบอัดรูปภาพฝั่งหน้าบ้านก่อนอัปโหลด เพื่อลดขนาดไฟล์และช่วยให้บันทึกเร็วขึ้น
+        const compressImageToBase64 = (file, options = {}) => new Promise((resolve) => {
+            const maxWidth = options.maxWidth || 1280;
+            const maxHeight = options.maxHeight || 1280;
+            const mimeType = options.mimeType || 'image/jpeg';
+            const quality = options.quality !== undefined ? options.quality : 0.8;
+
+            if (!file || !file.type || !file.type.startsWith('image/')) {
+                resolve('');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        let w = img.width;
+                        let h = img.height;
+                        const ratio = Math.min(maxWidth / w, maxHeight / h, 1);
+                        w = Math.round(w * ratio);
+                        h = Math.round(h * ratio);
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        if (mimeType === 'image/jpeg') {
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, w, h);
+                        } else {
+                            ctx.clearRect(0, 0, w, h);
+                        }
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        const out = mimeType === 'image/png'
+                            ? canvas.toDataURL('image/png')
+                            : canvas.toDataURL(mimeType, quality);
+                        resolve(out);
+                    } catch (err) {
+                        resolve(e.target.result || '');
+                    }
+                };
+                img.onerror = () => resolve(e.target.result || '');
+                img.src = e.target.result;
+            };
+            reader.onerror = () => resolve('');
+            reader.readAsDataURL(file);
         });
 
         function setSelectValueSafely(selectId, value) {
@@ -620,12 +1185,15 @@
 
         async function loadComponents() {
             try {
+                const viewBust = '?_v=' + Date.now();
+                const fetchOpts = { cache: 'no-store' };
+
                 // โหลด Sidebar
-                const sidebarHtml = await fetch('sidebar.html').then(r => r.text());
+                const sidebarHtml = await fetch('sidebar.html' + viewBust, fetchOpts).then(r => r.text());
                 document.getElementById('sidebar-placeholder').innerHTML = sidebarHtml;
                 
                 // โหลด Modals
-                const modalsHtml = await fetch('modals.html').then(r => r.text());
+                const modalsHtml = await fetch('modals.html' + viewBust, fetchOpts).then(r => r.text());
                 document.getElementById('modals-placeholder').innerHTML = modalsHtml;
                 
                 // โหลด Sub-views ทั้งหมด
@@ -637,7 +1205,7 @@
                 
                 const viewsContainer = document.getElementById('views-container');
                 for (const file of viewsList) {
-                    const html = await fetch(file).then(r => r.text());
+                    const html = await fetch(file + viewBust, fetchOpts).then(r => r.text());
                     const temp = document.createElement('div');
                     temp.innerHTML = html;
                     
@@ -662,9 +1230,20 @@
                 // ตั้งค่ารายละเอียดทั่วไปบน Sidebar
                 const nameEl = document.getElementById('sidebar-user-name');
                 const roleTextEl = document.getElementById('role-text');
+                const roleLabelMap = {
+                    admin: 'ผู้ดูแลระบบ',
+                    director: 'ผู้อำนวยการโรงเรียน',
+                    deputy_director: 'รองผู้อำนวยการโรงเรียน',
+                    observer: 'ผู้นิเทศการสอน',
+                    teacher: 'ครูผู้สอน'
+                };
                 if (nameEl) nameEl.textContent = window.userDisplayName || window.userUsername;
-                if (roleTextEl) roleTextEl.textContent = window.userRole;
+                if (roleTextEl) roleTextEl.textContent = roleLabelMap[window.userRole] || window.userRole;
                 
+                if (isExecutiveUser()) {
+                    const execSec = document.getElementById('sidebar-executive-section');
+                    if (execSec) execSec.classList.remove('hidden');
+                }
                 if (window.userRole === 'admin') {
                     const adminSec = document.getElementById('sidebar-admin-section');
                     if (adminSec) adminSec.classList.remove('hidden');
@@ -683,6 +1262,8 @@
                         if (settingsRes && settingsRes.success && settingsRes.data) {
                             const data = settingsRes.data;
                             window.schoolSettings = data;
+                            window.savedDirectorSignature = data.director_signature || '';
+                            window.savedDeputyDirectorSignature = data.deputy_director_signature || '';
                             if (data.school_name) {
                                 const nameText = document.getElementById('sidebar-school-name');
                                 if (nameText) nameText.textContent = data.school_name;
@@ -694,8 +1275,7 @@
                                 const favicon = document.getElementById('school-logo-favicon');
                                 
                                 if (logoImg) {
-                                    logoImg.src = data.school_logo;
-                                    logoImg.classList.remove('hidden');
+                                    setDriveImageWithFallback(logoImg, data.school_logo);
                                 }
                                 if (defaultLogo) defaultLogo.classList.add('hidden');
                                 if (favicon) favicon.href = data.school_logo;
@@ -769,10 +1349,44 @@
             if (cT && cO) {
                 signTeacher = new SignaturePad(cT, { backgroundColor: 'rgb(255, 255, 255)', penColor: 'rgb(30, 64, 175)' });
                 signObserver = new SignaturePad(cO, { backgroundColor: 'rgb(255, 255, 255)', penColor: 'rgb(30, 64, 175)' });
+                attachSignaturePadListeners(signTeacher, 'teacher');
+                attachSignaturePadListeners(signObserver, 'observer');
             }
+            initDirectorSettingSignature();
         }
 
         window.addEventListener('DOMContentLoaded', initializeDashboard);
+
+        function previewSchoolLogo(input) {
+            const elLogo = document.getElementById('current_logo');
+            const elLogoPlaceholder = document.getElementById('current_logo_placeholder');
+            if (!elLogo) return;
+
+            if (input && input.files && input.files[0]) {
+                const file = input.files[0];
+                if (!file.type || !file.type.startsWith('image/')) {
+                    Swal.fire('ไฟล์ไม่ถูกต้อง', 'กรุณาเลือกไฟล์รูปภาพ (PNG, JPG, WebP) เท่านั้น', 'warning');
+                    input.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    elLogo.onerror = null;
+                    elLogo.src = e.target.result;
+                    elLogo.classList.remove('hidden');
+                    if (elLogoPlaceholder) elLogoPlaceholder.classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else if (window.savedSchoolLogo) {
+                setDriveImageWithFallback(elLogo, window.savedSchoolLogo);
+                if (elLogoPlaceholder) elLogoPlaceholder.classList.add('hidden');
+            } else {
+                elLogo.onerror = null;
+                elLogo.removeAttribute('src');
+                elLogo.classList.add('hidden');
+                if (elLogoPlaceholder) elLogoPlaceholder.classList.remove('hidden');
+            }
+        }
 
         function loadGeneralSettings() {
             fetch('../api/settings.php?action=get')
@@ -786,10 +1400,47 @@
                         const elDep = document.getElementById('setting_deputy_director_name');
                         if(elDep) elDep.value = res.data.deputy_director_name || '';
                         
+                        window.savedSchoolLogo = res.data.school_logo || '';
                         const elLogo = document.getElementById('current_logo');
-                        if (elLogo && res.data.school_logo) {
-                            elLogo.src = res.data.school_logo;
+                        const elLogoPlaceholder = document.getElementById('current_logo_placeholder');
+                        if (elLogo && window.savedSchoolLogo) {
+                            setDriveImageWithFallback(elLogo, window.savedSchoolLogo);
+                            if (elLogoPlaceholder) elLogoPlaceholder.classList.add('hidden');
+                        } else if (elLogo) {
+                            elLogo.onerror = null;
+                            elLogo.removeAttribute('src');
+                            elLogo.classList.add('hidden');
+                            if (elLogoPlaceholder) elLogoPlaceholder.classList.remove('hidden');
                         }
+
+                        window.savedDirectorSignature = res.data.director_signature || '';
+                        window.savedDeputyDirectorSignature = res.data.deputy_director_signature || '';
+                        clearDirectorSettingFlag = false;
+                        clearDeputyDirectorSettingFlag = false;
+                        initDirectorSettingSignature();
+                        loadSignatureToPad(signDirectorSetting, window.savedDirectorSignature, 'directorSetting');
+                        loadSignatureToPad(signDeputyDirectorSetting, window.savedDeputyDirectorSignature, 'deputyDirectorSetting');
+                        if (window.savedDirectorSignature) {
+                            setDirectorSettingStatus('<span class="text-green-600 font-semibold"><i class="fas fa-check-circle mr-1"></i>บันทึกลายเซ็นในระบบแล้ว</span>');
+                        } else {
+                            setDirectorSettingStatus('ยังไม่ได้บันทึกลายเซ็น');
+                        }
+                        if (window.savedDeputyDirectorSignature) {
+                            setDeputyDirectorSettingStatus('<span class="text-green-600 font-semibold"><i class="fas fa-check-circle mr-1"></i>บันทึกลายเซ็นในระบบแล้ว</span>');
+                        } else {
+                            setDeputyDirectorSettingStatus('ยังไม่ได้บันทึกลายเซ็น');
+                        }
+
+                        const elEmailEn = document.getElementById('setting_notify_email_enabled');
+                        if (elEmailEn) elEmailEn.checked = res.data.notify_email_enabled === true || String(res.data.notify_email_enabled).toLowerCase() === 'true';
+                        const elDirEmail = document.getElementById('setting_notify_director_email');
+                        if (elDirEmail) elDirEmail.value = res.data.notify_director_email || '';
+                        const elLineEn = document.getElementById('setting_notify_line_enabled');
+                        if (elLineEn) elLineEn.checked = res.data.notify_line_enabled === true || String(res.data.notify_line_enabled).toLowerCase() === 'true';
+                        const elLineToken = document.getElementById('setting_notify_line_token');
+                        if (elLineToken) elLineToken.value = res.data.notify_line_token || '';
+                        const elLineTo = document.getElementById('setting_notify_line_to');
+                        if (elLineTo) elLineTo.value = res.data.notify_line_to || '';
 
                         if (res.data.evaluation_criteria && Array.isArray(res.data.evaluation_criteria)) {
                             criteriaData = res.data.evaluation_criteria.map(c => ({
@@ -854,6 +1505,26 @@
                                 if (iconContainer) {
                                     iconContainer.className = `w-12 h-12 rounded-full bg-${colorName}-100 flex items-center justify-center text-${colorName}-600 text-xl`;
                                 }
+                            }
+                        }
+
+                        const pendingBanner = document.getElementById('director-pending-banner');
+                        const pendingCountEl = document.getElementById('stat-pending-director');
+                        const sidebarPendingBadge = document.getElementById('sidebar-pending-badge');
+                        const isExecRole = isExecutiveUser();
+                        if (isExecRole && data.data.pending_director_signs !== undefined) {
+                            const pendingCount = Number(data.data.pending_director_signs) || 0;
+                            if (pendingBanner && pendingCountEl) {
+                                pendingCountEl.innerText = pendingCount;
+                                if (pendingCount > 0 || window.userRole === 'director' || window.userRole === 'deputy_director') {
+                                    pendingBanner.classList.remove('hidden');
+                                } else {
+                                    pendingBanner.classList.add('hidden');
+                                }
+                            }
+                            if (sidebarPendingBadge) {
+                                sidebarPendingBadge.textContent = pendingCount > 99 ? '99+' : String(pendingCount);
+                                sidebarPendingBadge.classList.toggle('hidden', pendingCount <= 0);
                             }
                         }
                     }
@@ -928,9 +1599,17 @@
             window.history.pushState({page: viewId}, '', '?page=' + viewId);
         }
 
+        function updateSidebarActiveState(viewId) {
+            const activeKey = (viewId === 'form' || viewId === 'edit_form') ? 'supervision_list' : viewId;
+            document.querySelectorAll('#sidebar .sidebar-nav-btn').forEach(btn => {
+                btn.classList.toggle('sidebar-active', btn.dataset.view === activeKey);
+            });
+        }
+
         function performSwitch(viewId) {
             document.querySelectorAll('.view-section').forEach(el => el.classList.add('view-hidden'));
             document.getElementById('view-' + viewId).classList.remove('view-hidden');
+            updateSidebarActiveState(viewId);
 
             if (viewId === 'home') {
                 loadDashboardStats();
@@ -1169,10 +1848,12 @@ function saveConfigOriginal() {
                 }
             });
 
-            // แปลงไฟล์แนบทั้ง 4 รูปเป็น Base64
+            // แปลงและบีบอัดไฟล์แนบทั้ง 4 รูปเป็น Base64
             const getBase64 = async (id) => {
                 const fileInput = document.getElementById(id);
-                if (fileInput && fileInput.files.length > 0) return await toBase64(fileInput.files[0]);
+                if (fileInput && fileInput.files.length > 0) {
+                    return await compressImageToBase64(fileInput.files[0], { maxWidth: 1280, maxHeight: 1280, mimeType: 'image/jpeg', quality: 0.8 });
+                }
                 return "";
             };
 
@@ -1181,8 +1862,8 @@ function saveConfigOriginal() {
             const f3 = await getBase64('f_file3');
             const f4 = await getBase64('f_file4');
 
-            const stData = signTeacher.isEmpty() ? "" : signTeacher.toDataURL();
-            const soData = signObserver.isEmpty() ? "" : signObserver.toDataURL();
+            const stData = uploadedSignatures.teacher || (signTeacher && !signTeacher.isEmpty() ? signTeacher.toDataURL() : "");
+            const soData = uploadedSignatures.observer || (signObserver && !signObserver.isEmpty() ? signObserver.toDataURL() : "");
 
             const formData = {
                 occurrence: document.getElementById('f_occurrence').value,
@@ -1198,6 +1879,7 @@ function saveConfigOriginal() {
                 date: document.getElementById('f_date').value,
                 time: document.getElementById('f_time').value,
                 observer: document.getElementById('f_observer').value,
+                observerId: window.userId || '',
                 teacherPosition: document.getElementById('f_teacher_pos').value,
                 observerPosition: document.getElementById('f_observer_pos').value,
                 scores: scores,
@@ -1212,7 +1894,11 @@ function saveConfigOriginal() {
                 attachedFileBase64_1: f1,
                 attachedFileBase64_2: f2,
                 attachedFileBase64_3: f3,
-                attachedFileBase64_4: f4
+                attachedFileBase64_4: f4,
+                removeFile_1: !!removedEditImages[1],
+                removeFile_2: !!removedEditImages[2],
+                removeFile_3: !!removedEditImages[3],
+                removeFile_4: !!removedEditImages[4]
             };
 
             Swal.fire({
@@ -1235,7 +1921,7 @@ function saveConfigOriginal() {
                 if (res.success) {
                     Swal.fire('สำเร็จ', 'บันทึกข้อมูลและรูปภาพเรียบร้อยแล้ว', 'success').then(() => {
                         document.getElementById('evalForm').reset();
-                        signTeacher.clear(); signObserver.clear();
+                        clearSignature('teacher'); clearSignature('observer');
                         for (let i = 1; i <= 4; i++) {
                             document.getElementById('previewContainer' + i).classList.add('hidden');
                             document.getElementById('preview' + i).src = "";
@@ -1285,7 +1971,7 @@ function saveConfigOriginal() {
         let reportsPaginator = null;
         function loadReportData() {
             const tbody = document.getElementById('report-table-body');
-            tbody.innerHTML = getSkeletonRows(6, 5);
+            tbody.innerHTML = getSkeletonRows(7, 5);
 
             const filterYear = document.getElementById('filterYear') ? document.getElementById('filterYear').value : '';
             const filterTerm = document.getElementById('filterTerm') ? document.getElementById('filterTerm').value : '';
@@ -1301,12 +1987,36 @@ function saveConfigOriginal() {
                         actualData = dataArray.data;
                     }
                     if (dataArray && dataArray.success === false) {
-                        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-red-500"><i class="fas fa-exclamation-triangle fa-2x mb-3"></i><br>ข้อผิดพลาด: ${dataArray.message || 'ข้อมูลผิดปกติ'}</td></tr>`;
+                        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-red-500"><i class="fas fa-exclamation-triangle fa-2x mb-3"></i><br>ข้อผิดพลาด: ${dataArray.message || 'ข้อมูลผิดปกติ'}</td></tr>`;
                         return;
                     }
                     if (!actualData || !Array.isArray(actualData)) {
-                        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-red-500"><i class="fas fa-exclamation-triangle fa-2x mb-3"></i><br>ข้อมูลผิดปกติ</td></tr>';
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-red-500"><i class="fas fa-exclamation-triangle fa-2x mb-3"></i><br>ข้อมูลผิดปกติ</td></tr>';
                         return;
+                    }
+
+                    window.reportDataMap = {};
+                    let signedCount = 0;
+                    let pendingCount = 0;
+                    actualData.forEach(item => {
+                        if (item && item.id !== undefined) {
+                            window.reportDataMap[String(item.id)] = item;
+                            if (item.sign_director || item.director_ack) signedCount++;
+                            else pendingCount++;
+                        }
+                    });
+
+                    const elRepTotal = document.getElementById('report-stat-total');
+                    const elRepPending = document.getElementById('report-stat-pending');
+                    const elRepSigned = document.getElementById('report-stat-signed');
+                    if (elRepTotal) elRepTotal.textContent = actualData.length;
+                    if (elRepPending) elRepPending.textContent = pendingCount;
+                    if (elRepSigned) elRepSigned.textContent = signedCount;
+
+                    const sidebarPendingBadge = document.getElementById('sidebar-pending-badge');
+                    if (sidebarPendingBadge && isExecutiveUser()) {
+                        sidebarPendingBadge.textContent = pendingCount > 99 ? '99+' : String(pendingCount);
+                        sidebarPendingBadge.classList.toggle('hidden', pendingCount <= 0);
                     }
                     
                     if (!reportsPaginator) {
@@ -1335,35 +2045,69 @@ function saveConfigOriginal() {
                                 else if (displayLevel === 'ควรพัฒนา' || displayLevel === 'ควรปรับปรุง') lvlColor = "text-orange-700 bg-orange-100";
                                 else if (displayLevel === 'ไม่ผ่าน') lvlColor = "text-red-700 bg-red-100";
                                 
-                                let docBtns = `<a href="preview_report.html?id=${row.id}" target="_blank" class="inline-flex items-center justify-center bg-red-600 text-white px-3 py-1.5 rounded text-sm hover:bg-red-700 transition shadow-sm" title="ดูรายงาน / พิมพ์ PDF"><i class="fas fa-print"></i></a>`;
+                                let docBtns = `<div class="inline-flex items-center justify-center gap-1.5">`;
+                                docBtns += `<a href="preview_report.html?id=${row.id}" target="_blank" class="inline-flex items-center justify-center bg-rose-600 text-white w-8 h-8 rounded-lg text-sm hover:bg-rose-700 transition shadow-sm" title="ดูรายงาน / พิมพ์ PDF"><i class="fas fa-print"></i></a>`;
                                 
                                 const userRole = window.userRole;
                                 const currentUserId = window.userId;
-                                if (userRole === 'admin' || String(row.observer_id) === String(currentUserId)) {
-                                    docBtns += ` <a href="dashboard.html?page=edit_form&id=${row.id}" class="inline-flex items-center justify-center bg-yellow-500 text-white px-3 py-1.5 rounded text-sm hover:bg-yellow-600 transition shadow-sm ml-2" title="แก้ไข"><i class="fas fa-edit"></i></a>`;
-                                    docBtns += ` <button onclick="deleteReport('${row.id}')" class="inline-flex items-center justify-center bg-gray-500 text-white px-3 py-1.5 rounded text-sm hover:bg-gray-600 transition shadow-sm ml-2" title="ลบข้อมูล"><i class="fas fa-trash"></i></button>`;
+                                const isDeputySigned = Boolean(row.sign_deputy_director || row.deputy_director_ack);
+                                const isDirectorSigned = Boolean(row.sign_director || row.director_ack);
+                                let directorBadge = '';
+                                if (isDeputySigned || isDirectorSigned) {
+                                    directorBadge = `<div class="inline-flex flex-wrap items-center justify-center gap-1">`;
+                                    if (isDeputySigned) {
+                                        directorBadge += `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-700 border border-indigo-200" title="${escapeHTML(row.deputy_director_comment || 'รอง ผอ.ฝ่ายวิชาการ ลงนามรับทราบแล้ว')}"><i class="fas fa-check-circle mr-1"></i>รอง ผอ.</span>`;
+                                    }
+                                    if (isDirectorSigned) {
+                                        directorBadge += `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200" title="${escapeHTML(row.director_comment || 'ผอ. ลงนามรับทราบแล้ว')}"><i class="fas fa-check-circle mr-1"></i>ผอ.</span>`;
+                                    }
+                                    directorBadge += `</div>`;
+                                } else {
+                                    directorBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><i class="fas fa-clock mr-1"></i>รอลงนาม</span>`;
                                 }
+
+                                if (isExecutiveUser()) {
+                                    docBtns += `<button onclick="openDirectorSignModal('${row.id}')" class="inline-flex items-center justify-center bg-purple-600 text-white w-8 h-8 rounded-lg text-sm hover:bg-purple-700 transition shadow-sm" title="ความคิดเห็นและลงนามผู้บริหาร"><i class="fas fa-signature"></i></button>`;
+                                }
+                                if (userRole === 'admin' || String(row.observer_id) === String(currentUserId)) {
+                                    docBtns += `<a href="dashboard.html?page=edit_form&id=${row.id}" class="inline-flex items-center justify-center bg-amber-500 text-white w-8 h-8 rounded-lg text-sm hover:bg-amber-600 transition shadow-sm" title="แก้ไข"><i class="fas fa-edit"></i></a>`;
+                                    docBtns += `<button onclick="deleteReport('${row.id}')" class="inline-flex items-center justify-center bg-slate-500 text-white w-8 h-8 rounded-lg text-sm hover:bg-slate-600 transition shadow-sm" title="ลบข้อมูล"><i class="fas fa-trash"></i></button>`;
+                                }
+                                docBtns += `</div>`;
                                 
                                 return `
-                                <tr class="hover:bg-blue-50 transition search-row">
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">${formatDateThai(row.date)}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-800 search-target">${row.teacher || '-'}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600 search-target">${row.subject || '-'}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-center font-bold text-school">${row.percent || '0'}%</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-center"><span class="px-3 py-1 rounded-full text-xs font-bold ${lvlColor}">${displayLevel || '-'}</span></td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-center">${docBtns}</td>
+                                <tr class="hover:bg-blue-50/70 transition search-row">
+                                    <td class="px-4 py-3.5 whitespace-nowrap text-sm text-gray-600">${formatDateThai(row.date)}</td>
+                                    <td class="px-4 py-3.5 whitespace-nowrap search-target">
+                                        <div class="text-sm font-bold text-gray-800">${escapeHTML(row.teacher || '-')}</div>
+                                        <div class="text-[11px] text-gray-400">${escapeHTML(row.department || '-')}</div>
+                                    </td>
+                                    <td class="px-4 py-3.5 whitespace-nowrap search-target">
+                                        <div class="text-sm text-gray-700 font-medium">${escapeHTML(row.subject || '-')}</div>
+                                        <div class="text-[11px] text-gray-400">ผู้นิเทศ: ${escapeHTML(row.observer || '-')}</div>
+                                    </td>
+                                    <td class="px-4 py-3.5 whitespace-nowrap text-sm text-center font-extrabold text-school">${row.percent || '0'}%</td>
+                                    <td class="px-4 py-3.5 whitespace-nowrap text-sm text-center"><span class="px-3 py-1 rounded-full text-xs font-bold ${lvlColor}">${escapeHTML(displayLevel || '-')}</span></td>
+                                    <td class="px-4 py-3.5 whitespace-nowrap text-sm text-center">${directorBadge}</td>
+                                    <td class="px-4 py-3.5 whitespace-nowrap text-sm text-center">${docBtns}</td>
                                 </tr>
                                 `;
                             },
                             filter: (items) => {
                                 const input = document.getElementById('searchReports') ? document.getElementById('searchReports').value.toLowerCase() : '';
+                                const dirFilter = document.getElementById('filterDirectorSign') ? document.getElementById('filterDirectorSign').value : '';
                                 return items.filter(row => {
+                                    const isSigned = Boolean(row.sign_director || row.director_ack);
+                                    if (dirFilter === 'pending' && isSigned) return false;
+                                    if (dirFilter === 'signed' && !isSigned) return false;
+
                                     let percentVal = parseFloat(row.percent) || 0;
                                     let displayLevel = row.level;
                                     if (window.evaluationCriteria && window.evaluationCriteria.length > 0) {
                                         const matched = window.evaluationCriteria.find(c => percentVal >= Number(c.min) && percentVal <= Number(c.max));
                                         if (matched) displayLevel = matched.name;
                                     }
+                                    if (!input) return true;
                                     return String(row.teacher || '').toLowerCase().includes(input) ||
                                            String(row.subject || '').toLowerCase().includes(input) ||
                                            String(displayLevel || '').toLowerCase().includes(input) ||
@@ -1376,7 +2120,7 @@ function saveConfigOriginal() {
                     reportsPaginator.setData(actualData);
                 })
                 .catch(error => {
-                    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-red-500">ดึงข้อมูลล้มเหลว: ${error.message}</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-red-500">ดึงข้อมูลล้มเหลว: ${error.message}</td></tr>`;
                 });
         }
 
@@ -1384,6 +2128,66 @@ function saveConfigOriginal() {
             if (reportsPaginator) {
                 reportsPaginator.applyFilter();
             }
+        }
+
+        function quickFilterDirectorSign(val) {
+            const dirFilterEl = document.getElementById('filterDirectorSign');
+            if (dirFilterEl) dirFilterEl.value = val;
+            filterReports();
+        }
+
+        function openPendingDirectorReports() {
+            const dirFilterEl = document.getElementById('filterDirectorSign');
+            if (dirFilterEl) dirFilterEl.value = 'pending';
+            switchView('report');
+            updateSidebarActiveState('director_pending');
+        }
+
+        function exportReportsCSV() {
+            if (!reportsPaginator || !reportsPaginator.filteredItems || reportsPaginator.filteredItems.length === 0) {
+                Swal.fire('ไม่มีข้อมูล', 'ไม่พบรายการรายงานนิเทศสำหรับส่งออก', 'info');
+                return;
+            }
+            const rows = reportsPaginator.filteredItems;
+            const csvEscape = (v) => `"${String(v !== undefined && v !== null ? v : '').replace(/"/g, '""')}"`;
+            const headers = [
+                'วันที่นิเทศ', 'ภาคเรียน', 'ปีการศึกษา', 'ครูผู้รับการนิเทศ', 'กลุ่มสาระ',
+                'รายวิชา', 'ชั้นเรียน', 'ผู้นิเทศ', 'คะแนนรวม', 'ร้อยละ', 'ระดับคุณภาพ',
+                'สถานะผู้บริหาร', 'ผู้ลงนาม', 'ความคิดเห็นผู้บริหาร'
+            ];
+            const lines = [headers.map(csvEscape).join(',')];
+
+            rows.forEach(row => {
+                const isSigned = Boolean(row.sign_director || row.director_ack);
+                const signerLabel = !isSigned ? '-' : (row.director_signer_role === 'deputy_director' ? 'รองผู้อำนวยการโรงเรียน' : 'ผู้อำนวยการโรงเรียน');
+                lines.push([
+                    formatDateThai(row.date),
+                    row.term || '-',
+                    row.year || '-',
+                    row.teacher || '-',
+                    row.department || '-',
+                    row.subject || '-',
+                    row.className || row.class || '-',
+                    row.observer || '-',
+                    row.total || '0',
+                    row.percent || '0',
+                    row.level || '-',
+                    isSigned ? 'ลงนามแล้ว' : 'รอลงนาม',
+                    signerLabel,
+                    row.director_comment || ''
+                ].map(csvEscape).join(','));
+            });
+
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const today = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `supervision_reports_${today}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
         }
 
         function filterTable() {
@@ -1611,6 +2415,8 @@ function saveConfigOriginal() {
                             renderRow: (user) => {
                                 let roleColor = 'bg-gray-200 text-gray-800';
                                 if(user.role === 'admin') roleColor = 'bg-red-100 text-red-800';
+                                if(user.role === 'director') roleColor = 'bg-purple-100 text-purple-800';
+                                if(user.role === 'deputy_director') roleColor = 'bg-indigo-100 text-indigo-800';
                                 if(user.role === 'observer') roleColor = 'bg-blue-100 text-blue-800';
                                 if(user.role === 'teacher') roleColor = 'bg-green-100 text-green-800';
 
@@ -1951,19 +2757,49 @@ function saveConfigOriginal() {
 
             Swal.fire({ title: 'กำลังบันทึก...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
-            const getBase64 = async (id) => {
+            const getLogoBase64 = async (id) => {
                 const fileInput = document.getElementById(id);
-                if (fileInput && fileInput.files.length > 0) return await toBase64(fileInput.files[0]);
+                if (fileInput && fileInput.files.length > 0) {
+                    return await compressImageToBase64(fileInput.files[0], { maxWidth: 512, maxHeight: 512, mimeType: 'image/png' });
+                }
                 return "";
             };
 
-            const logoBase64 = await getBase64('setting_school_logo');
+            const logoBase64 = await getLogoBase64('setting_school_logo');
+            let directorSigData = '';
+            if (uploadedSignatures.directorSetting) {
+                directorSigData = uploadedSignatures.directorSetting;
+            } else if (signDirectorSetting && !signDirectorSetting.isEmpty()) {
+                directorSigData = signDirectorSetting.toDataURL();
+            }
+
+            let deputyDirectorSigData = '';
+            if (uploadedSignatures.deputyDirectorSetting) {
+                deputyDirectorSigData = uploadedSignatures.deputyDirectorSetting;
+            } else if (signDeputyDirectorSetting && !signDeputyDirectorSetting.isEmpty()) {
+                deputyDirectorSigData = signDeputyDirectorSetting.toDataURL();
+            }
+
+            const elEmailEn = document.getElementById('setting_notify_email_enabled');
+            const elDirEmail = document.getElementById('setting_notify_director_email');
+            const elLineEn = document.getElementById('setting_notify_line_enabled');
+            const elLineToken = document.getElementById('setting_notify_line_token');
+            const elLineTo = document.getElementById('setting_notify_line_to');
             
             const payload = {
                 school_name: document.getElementById('setting_school_name').value,
                 director_name: document.getElementById('setting_director_name').value,
                 deputy_director_name: document.getElementById('setting_deputy_director_name').value,
-                school_logo: logoBase64
+                school_logo: logoBase64,
+                director_signature: directorSigData,
+                clear_director_signature: clearDirectorSettingFlag && !directorSigData,
+                deputy_director_signature: deputyDirectorSigData,
+                clear_deputy_director_signature: clearDeputyDirectorSettingFlag && !deputyDirectorSigData,
+                notify_email_enabled: elEmailEn ? elEmailEn.checked : false,
+                notify_director_email: elDirEmail ? elDirEmail.value.trim() : '',
+                notify_line_enabled: elLineEn ? elLineEn.checked : false,
+                notify_line_token: elLineToken ? elLineToken.value.trim() : '',
+                notify_line_to: elLineTo ? elLineTo.value.trim() : ''
             };
 
             fetch('../api/settings.php?action=save_general', {
@@ -2719,6 +3555,7 @@ function saveConfigOriginal() {
         // ================= Edit Form System =================
         let editSignTeacher, editSignObserver;
         let originalSignTeacher = '', originalSignObserver = '';
+        let removedEditImages = { 1: false, 2: false, 3: false, 4: false };
         let editTotalMaxScore = 0;
 
         function formatDateForInput(dateStr) {
@@ -2741,45 +3578,73 @@ function saveConfigOriginal() {
             if (eT && eO) {
                 if (!editSignTeacher) {
                     editSignTeacher = new SignaturePad(eT, { backgroundColor: 'rgb(255, 255, 255)', penColor: 'rgb(30, 64, 175)' });
+                    attachSignaturePadListeners(editSignTeacher, 'editTeacher');
                 }
                 if (!editSignObserver) {
                     editSignObserver = new SignaturePad(eO, { backgroundColor: 'rgb(255, 255, 255)', penColor: 'rgb(30, 64, 175)' });
+                    attachSignaturePadListeners(editSignObserver, 'editObserver');
                 }
             }
         }
 
-        function loadSignatureToPad(pad, url) {
-            if (!pad) return;
-            pad.clear();
-            if (!url || typeof url !== 'string' || !url.trim()) return;
+        function loadSignatureToPad(pad, url, target) {
+            if (pad) pad.clear();
+            const ctx = target ? getSignatureContext(target) : null;
+            const previewImg = ctx ? document.getElementById(ctx.previewId) : null;
 
+            if (target) uploadedSignatures[target] = null;
+            if (ctx) {
+                const fileInput = document.getElementById(ctx.inputId);
+                if (fileInput) fileInput.value = '';
+            }
+
+            if (!url || typeof url !== 'string' || !url.trim()) {
+                if (previewImg) {
+                    previewImg.onerror = null;
+                    previewImg.removeAttribute('src');
+                    previewImg.classList.add('hidden');
+                }
+                return;
+            }
+
+            let srcPath = url.trim();
+            if (!srcPath.startsWith('data:') && !srcPath.startsWith('http') && !srcPath.startsWith('/') && !srcPath.startsWith('../')) {
+                srcPath = '../' + srcPath;
+            }
+
+            if (previewImg) {
+                setDriveImageWithFallback(previewImg, srcPath);
+                return;
+            }
+
+            if (!pad) return;
             let canvas = pad._canvas || pad.canvas;
             if (canvas && canvas.offsetWidth > 0 && canvas.offsetHeight > 0) {
                 if (canvas.width !== canvas.offsetWidth) canvas.width = canvas.offsetWidth;
                 if (canvas.height !== canvas.offsetHeight) canvas.height = canvas.offsetHeight;
             }
 
-            if (url.startsWith('data:image')) {
+            if (srcPath.startsWith('data:image')) {
                 try {
-                    pad.fromDataURL(url);
+                    pad.fromDataURL(srcPath, { ratio: 1, width: canvas ? canvas.width : 300, height: canvas ? canvas.height : 150 });
                 } catch (e) {
                     console.error("fromDataURL signature pad error:", e);
                 }
-            } else if (url.startsWith('http')) {
+            } else if (srcPath.startsWith('http')) {
                 const img = new Image();
                 img.onload = function () {
                     if (canvas) {
-                        const ctx = canvas.getContext('2d');
-                        ctx.clearRect(0, 0, canvas.width, canvas.height);
-                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        const c2d = canvas.getContext('2d');
+                        c2d.clearRect(0, 0, canvas.width, canvas.height);
+                        c2d.drawImage(img, 0, 0, canvas.width, canvas.height);
                     }
                 };
-                img.src = url;
+                img.src = srcPath;
             }
         }
 
-        function clearEditPadTeacher() { if(editSignTeacher) editSignTeacher.clear(); }
-        function clearEditPadObserver() { if(editSignObserver) editSignObserver.clear(); }
+        function clearEditPadTeacher() { clearSignature('editTeacher'); }
+        function clearEditPadObserver() { clearSignature('editObserver'); }
 
         function renderEditEvalTable() {
             const tbody = document.getElementById('edit-eval-table-body');
@@ -2872,7 +3737,9 @@ function saveConfigOriginal() {
 
             const getBase64 = async (id) => {
                 const fileInput = document.getElementById(id);
-                if (fileInput && fileInput.files.length > 0) return await toBase64(fileInput.files[0]);
+                if (fileInput && fileInput.files.length > 0) {
+                    return await compressImageToBase64(fileInput.files[0], { maxWidth: 1280, maxHeight: 1280, mimeType: 'image/jpeg', quality: 0.8 });
+                }
                 return "";
             };
 
@@ -2881,8 +3748,8 @@ function saveConfigOriginal() {
             const f3 = await getBase64('ef_file3');
             const f4 = await getBase64('ef_file4');
 
-            let stData = originalSignTeacher || "";
-            if (editSignTeacher && !editSignTeacher.isEmpty()) {
+            let stData = uploadedSignatures.editTeacher || originalSignTeacher || "";
+            if (!uploadedSignatures.editTeacher && editSignTeacher && !editSignTeacher.isEmpty()) {
                 try {
                     stData = editSignTeacher.toDataURL();
                 } catch(err) {
@@ -2890,8 +3757,8 @@ function saveConfigOriginal() {
                 }
             }
 
-            let soData = originalSignObserver || "";
-            if (editSignObserver && !editSignObserver.isEmpty()) {
+            let soData = uploadedSignatures.editObserver || originalSignObserver || "";
+            if (!uploadedSignatures.editObserver && editSignObserver && !editSignObserver.isEmpty()) {
                 try {
                     soData = editSignObserver.toDataURL();
                 } catch(err) {
@@ -2928,7 +3795,11 @@ function saveConfigOriginal() {
                 attachedFileBase64_1: f1,
                 attachedFileBase64_2: f2,
                 attachedFileBase64_3: f3,
-                attachedFileBase64_4: f4
+                attachedFileBase64_4: f4,
+                removeFile_1: !!removedEditImages[1],
+                removeFile_2: !!removedEditImages[2],
+                removeFile_3: !!removedEditImages[3],
+                removeFile_4: !!removedEditImages[4]
             };
 
             Swal.fire({
@@ -2946,7 +3817,7 @@ function saveConfigOriginal() {
                 if (res.success) {
                     Swal.fire('สำเร็จ', res.message, 'success').then(() => {
                         document.getElementById('editEvalForm').reset();
-                        editSignTeacher.clear(); editSignObserver.clear();
+                        clearSignature('editTeacher'); clearSignature('editObserver');
                         switchView('report');
                     });
                 } else {
@@ -2962,14 +3833,21 @@ function saveConfigOriginal() {
             const container = document.getElementById('edit-previewContainer' + num);
 
             if (input.files && input.files[0]) {
+                removedEditImages[num] = false;
                 const reader = new FileReader();
                 reader.onload = function(e) {
-                    if (preview) preview.src = e.target.result;
+                    if (preview) {
+                        preview.onerror = null;
+                        preview.src = e.target.result;
+                    }
                     if (container) container.classList.remove('hidden');
                 }
                 reader.readAsDataURL(input.files[0]);
             } else {
-                if (preview) preview.src = "";
+                if (preview) {
+                    preview.onerror = null;
+                    preview.removeAttribute('src');
+                }
                 if (container) container.classList.add('hidden');
             }
         }
@@ -2978,9 +3856,13 @@ function saveConfigOriginal() {
             const fileInput = document.getElementById('ef_file' + num);
             const preview = document.getElementById('edit-preview' + num);
             const container = document.getElementById('edit-previewContainer' + num);
-            
+
+            removedEditImages[num] = true;
             if (fileInput) fileInput.value = '';
-            if (preview) preview.src = '';
+            if (preview) {
+                preview.onerror = null;
+                preview.removeAttribute('src');
+            }
             if (container) container.classList.add('hidden');
         }
 
@@ -3023,11 +3905,9 @@ function saveConfigOriginal() {
                 if (previewImg) previewImg.src = '';
                 if (previewContainer) previewContainer.classList.add('hidden');
             }
-            originalSignTeacher = '';
-            originalSignObserver = '';
             initEditSignatures();
-            if (editSignTeacher) editSignTeacher.clear();
-            if (editSignObserver) editSignObserver.clear();
+            clearSignature('editTeacher');
+            clearSignature('editObserver');
 
             // 4. Fetch data asynchronously in background
             Promise.all([
@@ -3136,22 +4016,20 @@ function saveConfigOriginal() {
                         originalSignTeacher = data.sign_teacher || data.signTeacher || data.sign_teacher_url || data.teacher_signature || '';
                         originalSignObserver = data.sign_observer || data.signObserver || data.sign_observer_url || data.observer_signature || '';
 
-                        loadSignatureToPad(editSignTeacher, originalSignTeacher);
-                        loadSignatureToPad(editSignObserver, originalSignObserver);
+                        loadSignatureToPad(editSignTeacher, originalSignTeacher, 'editTeacher');
+                        loadSignatureToPad(editSignObserver, originalSignObserver, 'editObserver');
 
+                        removedEditImages = { 1: false, 2: false, 3: false, 4: false };
                         for (let i = 1; i <= 4; i++) {
                             const fileUrl = data['file_url' + i] || data['fileUrl' + i] || data['attached_file_' + i];
                             const previewImg = document.getElementById('edit-preview' + i);
                             const previewContainer = document.getElementById('edit-previewContainer' + i);
                             if (fileUrl && previewImg && previewContainer) {
-                                let srcPath = fileUrl;
-                                if (!srcPath.startsWith('http') && !srcPath.startsWith('../') && !srcPath.startsWith('/') && !srcPath.startsWith('data:')) {
-                                    srcPath = '../' + srcPath;
-                                }
-                                previewImg.src = srcPath;
+                                setDriveImageWithFallback(previewImg, fileUrl);
                                 previewContainer.classList.remove('hidden');
                             } else if (previewImg && previewContainer) {
-                                previewImg.src = '';
+                                previewImg.onerror = null;
+                                previewImg.removeAttribute('src');
                                 previewContainer.classList.add('hidden');
                             }
                         }
@@ -3246,6 +4124,9 @@ function saveConfigOriginal() {
                                     } else if (log.action.includes('delete')) {
                                         badgeColor = 'bg-rose-100 text-rose-800 font-bold';
                                         actionText = 'ลบข้อมูล';
+                                    } else if (log.action === 'sign_director') {
+                                        badgeColor = 'bg-indigo-100 text-indigo-800 font-semibold';
+                                        actionText = 'ผู้บริหารลงนาม';
                                     } else if (log.action === 'import_csv') {
                                         badgeColor = 'bg-purple-100 text-purple-800';
                                         actionText = 'นำเข้า CSV';

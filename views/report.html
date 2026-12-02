@@ -1,54 +1,110 @@
 <div id="view-report" class="view-section view-hidden">
-            <div class="bg-white rounded-xl shadow-lg p-6 border border-blue-100">
-                <div class="flex justify-between items-center mb-6 border-b pb-4">
-                    <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-list-alt text-school mr-2"></i>
-                        ทะเบียนข้อมูลการนิเทศ</h2>
-                    <button onclick="loadReportData()"
-                        class="text-blue-500 hover:text-blue-800 transition bg-blue-50 px-3 py-1 rounded shadow-sm"><i
-                            class="fas fa-sync-alt"></i> โหลดข้อมูลใหม่</button>
+    <div class="bg-white rounded-2xl shadow-lg p-5 md:p-6 border border-blue-100/80 space-y-5">
+        <!-- Header & Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fas fa-file-alt text-lg"></i>
                 </div>
-
-                <div class="mb-4 flex flex-wrap justify-end gap-2">
-                    <select id="filterYear" onchange="loadReportData()" class="border border-blue-200 rounded-full px-4 py-2 focus:ring-school outline-none transition shadow-sm text-sm">
-                        <option value="">ทุกปีการศึกษา</option>
-                    </select>
-                    <select id="filterTerm" onchange="loadReportData()" class="border border-blue-200 rounded-full px-4 py-2 focus:ring-school outline-none transition shadow-sm text-sm">
-                        <option value="">ทุกภาคเรียน</option>
-                        <option value="1">ภาคเรียนที่ 1</option>
-                        <option value="2">ภาคเรียนที่ 2</option>
-                    </select>
-                    <div class="relative">
-                        <input type="text" id="searchReports" onkeyup="filterReports()" placeholder="ค้นหาชื่อครู, วิชา..."
-                            class="border border-blue-200 rounded-full pl-10 pr-4 py-2 w-64 md:w-80 focus:ring-school outline-none transition shadow-sm">
-                        <div class="absolute left-4 top-2.5 text-blue-400"><i class="fas fa-search"></i></div>
-                    </div>
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold text-gray-800 leading-tight">ทะเบียนข้อมูลการนิเทศ</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">ตรวจสอบ พิมพ์รายงาน PDF และลงนามรับทราบผลการนิเทศ</p>
                 </div>
-
-                <div class="overflow-x-auto rounded-lg border border-blue-100 shadow-sm">
-                    <table class="min-w-full divide-y divide-blue-200" id="reportTable">
-                        <thead class="bg-school text-white">
-                            <tr>
-                                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">วันที่
-                                </th>
-                                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">ชื่อครู
-                                </th>
-                                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">วิชา</th>
-                                <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider">ร้อยละ
-                                </th>
-                                <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider">ระดับ
-                                </th>
-                                <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider">
-                                    จัดการเอกสาร</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-blue-50" id="report-table-body">
-                            <tr>
-                                <td colspan="6" class="text-center py-8 text-blue-500"><i
-                                        class="fas fa-spinner fa-spin fa-2x"></i><br>กำลังโหลดข้อมูล...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div id="reports-pagination"></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="exportReportsCSV()"
+                    class="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-2 rounded-xl shadow-sm text-xs md:text-sm font-semibold transition">
+                    <i class="fas fa-file-excel"></i> ส่งออก Excel (CSV)
+                </button>
+                <button onclick="loadReportData()"
+                    class="inline-flex items-center gap-1.5 text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-3.5 py-2 rounded-xl shadow-sm text-xs md:text-sm font-semibold transition">
+                    <i class="fas fa-sync-alt"></i> โหลดข้อมูลใหม่
+                </button>
             </div>
         </div>
+
+        <!-- Summary Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" onclick="quickFilterDirectorSign('')"
+                class="text-left p-3.5 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/80 hover:border-blue-200 transition flex items-center justify-between group">
+                <div>
+                    <p class="text-xs font-medium text-slate-500">รายงานทั้งหมด</p>
+                    <p class="text-2xl font-extrabold text-slate-800 mt-0.5" id="report-stat-total">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center group-hover:scale-105 transition">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+            </button>
+            <button type="button" onclick="quickFilterDirectorSign('pending')"
+                class="text-left p-3.5 rounded-xl bg-amber-50/70 hover:bg-amber-50 border border-amber-200/80 transition flex items-center justify-between group">
+                <div>
+                    <p class="text-xs font-medium text-amber-800">รอผู้บริหารลงนาม</p>
+                    <p class="text-2xl font-extrabold text-amber-700 mt-0.5" id="report-stat-pending">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center group-hover:scale-105 transition">
+                    <i class="fas fa-clock"></i>
+                </div>
+            </button>
+            <button type="button" onclick="quickFilterDirectorSign('signed')"
+                class="text-left p-3.5 rounded-xl bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200/80 transition flex items-center justify-between group">
+                <div>
+                    <p class="text-xs font-medium text-emerald-800">ผู้บริหารลงนามแล้ว</p>
+                    <p class="text-2xl font-extrabold text-emerald-700 mt-0.5" id="report-stat-signed">0</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </button>
+        </div>
+
+        <!-- Filter Toolbar -->
+        <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3 flex flex-wrap items-center gap-2.5">
+            <select id="filterYear" onchange="loadReportData()"
+                class="border border-slate-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-school/20 focus:border-school outline-none transition text-sm bg-white text-gray-700 shadow-sm">
+                <option value="">ทุกปีการศึกษา</option>
+            </select>
+            <select id="filterTerm" onchange="loadReportData()"
+                class="border border-slate-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-school/20 focus:border-school outline-none transition text-sm bg-white text-gray-700 shadow-sm">
+                <option value="">ทุกภาคเรียน</option>
+                <option value="1">ภาคเรียนที่ 1</option>
+                <option value="2">ภาคเรียนที่ 2</option>
+            </select>
+            <select id="filterDirectorSign" onchange="filterReports()"
+                class="border border-purple-200 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 outline-none transition text-sm bg-white text-gray-700 shadow-sm">
+                <option value="">สถานะผู้บริหาร: ทั้งหมด</option>
+                <option value="pending">รอผู้บริหารลงนาม</option>
+                <option value="signed">ผู้บริหารลงนามแล้ว</option>
+            </select>
+            <div class="relative flex-1 min-w-[210px]">
+                <input type="text" id="searchReports" onkeyup="filterReports()" placeholder="ค้นหาชื่อครู, รายวิชา, ระดับคุณภาพ..."
+                    class="w-full border border-slate-200 rounded-lg pl-9 pr-3 py-2 text-sm bg-white focus:ring-2 focus:ring-school/20 focus:border-school outline-none transition shadow-sm">
+                <div class="absolute left-3 top-2.5 text-slate-400"><i class="fas fa-search text-sm"></i></div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+            <table class="min-w-full divide-y divide-slate-200" id="reportTable">
+                <thead class="bg-gradient-to-r from-[#1e3a8a] to-[#1d4ed8] text-white">
+                    <tr>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">วันที่นิเทศ</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">ครูผู้รับการนิเทศ</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">รายวิชา</th>
+                        <th class="px-4 py-3.5 text-center text-xs font-semibold uppercase tracking-wider whitespace-nowrap">ร้อยละ</th>
+                        <th class="px-4 py-3.5 text-center text-xs font-semibold uppercase tracking-wider whitespace-nowrap">ระดับคุณภาพ</th>
+                        <th class="px-4 py-3.5 text-center text-xs font-semibold uppercase tracking-wider whitespace-nowrap">สถานะผู้บริหาร</th>
+                        <th class="px-4 py-3.5 text-center text-xs font-semibold uppercase tracking-wider whitespace-nowrap">จัดการเอกสาร</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-slate-100" id="report-table-body">
+                    <tr>
+                        <td colspan="7" class="text-center py-8 text-blue-500">
+                            <i class="fas fa-spinner fa-spin fa-2x"></i><br>กำลังโหลดข้อมูล...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div id="reports-pagination"></div>
+    </div>
+</div>

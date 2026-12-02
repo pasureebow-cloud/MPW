@@ -2,344 +2,476 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>รายงานสรุปสารสนเทศผลการนิเทศการจัดการเรียนรู้ ภาพรวมโรงเรียน</title>
     <link rel="icon" type="image/png" id="school-logo-favicon" href="">
     <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/preview_report.css">
-    
-    <script src="../assets/js/config.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <script src="../assets/js/config.js"></script>
+
     <style>
+        * {
+            box-sizing: border-box;
+        }
         body {
             font-family: 'Sarabun', sans-serif;
-            background-color: #f1f5f9;
+            background: linear-gradient(135deg, #e2e8f0 0%, #eff6ff 50%, #e2e8f0 100%);
             margin: 0;
-            padding: 20px;
+            padding: 20px 16px 40px 16px;
             color: #0f172a;
+            min-height: 100vh;
         }
+        .hidden {
+            display: none !important;
+        }
+
+        /* Floating Controls Bar (Screen Only) */
+        .controls-bar {
+            max-width: 210mm;
+            margin: 0 auto 18px auto;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .controls-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn {
+            font-family: 'Sarabun', sans-serif;
+            border: none;
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        .btn-close {
+            background: #475569;
+            color: #ffffff;
+        }
+        .btn-close:hover {
+            background: #334155;
+            transform: translateY(-1px);
+        }
+        .btn-print {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            color: #ffffff;
+            padding: 9px 20px;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+        }
+        .btn-print:hover {
+            background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(29, 78, 216, 0.35);
+        }
+        .toggle-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #334155;
+            cursor: pointer;
+            user-select: none;
+        }
+        .toggle-pill input {
+            width: 16px;
+            height: 16px;
+            accent-color: #1e40af;
+            cursor: pointer;
+        }
+
+        /* A4 Document Sheet */
         .page {
             width: 210mm;
             min-height: 297mm;
-            padding: 15mm 15mm;
-            margin: 0 auto 20px auto;
-            background: white;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 14mm 15mm 16mm 15mm;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
             position: relative;
-            box-sizing: border-box;
-            font-size: 11pt;
-            line-height: 1.4;
+            font-size: 10.5pt;
+            line-height: 1.45;
+        }
+        .doc-accent {
+            height: 4px;
+            background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 50%, #4f46e5 100%);
+            border-radius: 4px;
+            margin-bottom: 14px;
+        }
+        .doc-header {
+            text-align: center;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1.5px solid #cbd5e1;
+        }
+        .logo-wrap img {
+            height: 62px;
+            max-width: 120px;
+            object-fit: contain;
+            margin: 0 auto 6px auto;
+            display: block;
         }
         .header-title {
-            text-align: center;
-            font-size: 14pt;
-            font-weight: bold;
-            margin-bottom: 4px;
+            font-size: 15pt;
+            font-weight: 700;
             color: #0f172a;
+            margin: 0;
         }
         .header-sub {
-            text-align: center;
-            font-size: 12pt;
-            font-weight: bold;
-            color: #1e3a8a;
-            margin-bottom: 15px;
+            font-size: 12.5pt;
+            font-weight: 700;
+            color: #1e40af;
+            margin-top: 2px;
         }
+        .header-meta {
+            font-size: 10.5pt;
+            color: #475569;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* KPI Summary Cards */
         .stats-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 20px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
         }
         .stat-card {
-            border: 1px solid #cbd5e1;
+            border: 1px solid #dbeafe;
+            border-top: 3px solid #1e40af;
             border-radius: 8px;
-            padding: 12px;
+            padding: 10px 8px;
             text-align: center;
-            background-color: #f8fafc;
+            background: #f8fafc;
         }
-        .stat-value {
-            font-size: 18pt;
-            font-weight: bold;
-            color: #1e40af;
+        .stat-card.emerald {
+            border-color: #d1fae5;
+            border-top-color: #059669;
+            background: #f0fdf4;
+        }
+        .stat-card.indigo {
+            border-color: #e0e7ff;
+            border-top-color: #4f46e5;
+            background: #eef2ff;
+        }
+        .stat-card.amber {
+            border-color: #fef3c7;
+            border-top-color: #d97706;
+            background: #fffbeb;
         }
         .stat-label {
-            font-size: 10pt;
+            font-size: 9.5pt;
             color: #475569;
+            font-weight: 500;
+        }
+        .stat-value {
+            font-size: 16pt;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-top: 2px;
+        }
+        .stat-card.emerald .stat-value { color: #047857; }
+        .stat-card.indigo .stat-value { color: #4338ca; }
+        .stat-card.amber .stat-value { color: #b45309; }
+
+        /* Sections & Tables */
+        .section-heading {
+            font-size: 11.5pt;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin: 14px 0 8px 0;
+            padding-left: 8px;
+            border-left: 3.5px solid #2563eb;
         }
         table.exec-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
         }
-        table.exec-table th, table.exec-table td {
-            border: 1px solid #334155;
+        table.exec-table th,
+        table.exec-table td {
+            border: 1px solid #94a3b8;
             padding: 6px 8px;
-            font-size: 10.5pt;
+            font-size: 10pt;
         }
         table.exec-table th {
-            background-color: #f1f5f9;
+            background-color: #eff6ff;
+            color: #1e3a8a;
             text-align: center;
-            font-weight: bold;
+            font-weight: 700;
         }
+        table.exec-table tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .font-bold { font-weight: 700; }
+        .badge-level {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 999px;
+            font-size: 9pt;
+            font-weight: 700;
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .badge-level.high { background: #dcfce7; color: #15803d; }
+        .badge-level.mid { background: #fef9c3; color: #a16207; }
+        .badge-level.low { background: #fee2e2; color: #b91c1c; }
+
+        /* Signatures */
         .sign-section {
-            margin-top: 40px;
+            margin-top: 32px;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 30px;
+            gap: 24px;
             page-break-inside: avoid;
         }
         .sign-box {
             text-align: center;
+            position: relative;
         }
-        .sign-line {
-            border-bottom: 1px dotted #000;
-            width: 200px;
+        .sign-line-wrap {
+            position: relative;
             display: inline-block;
-            margin-top: 45px;
-            margin-bottom: 5px;
+            padding-top: 52px;
+        }
+        .sign-dots-wrap {
+            position: relative;
+            display: inline-block;
+        }
+        .exec-sign-img {
+            height: 54px;
+            max-width: 145px;
+            object-fit: contain;
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            mix-blend-mode: multiply;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .sign-box p {
+            margin: 3px 0;
+            font-size: 10.5pt;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 0;
         }
         @media print {
-            body { background: white; padding: 0; }
-            .page { box-shadow: none; margin: 0; padding: 12mm 12mm; width: 100%; }
-            .no-print { display: none !important; }
+            body {
+                background: #ffffff;
+                padding: 0;
+            }
+            .page {
+                box-shadow: none;
+                border-radius: 0;
+                margin: 0;
+                padding: 12mm 12mm;
+                width: 100%;
+                min-height: auto;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .stat-card, table.exec-table th, table.exec-table tbody tr:nth-child(even), .badge-level, .doc-accent {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- Controls Bar -->
-    <div class="max-w-[210mm] mx-auto mb-4 flex justify-between items-center no-print">
-        <button onclick="window.close()" class="bg-slate-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-slate-700 transition flex items-center">
-            <i class="fas fa-arrow-left mr-2"></i> ปิดหน้านี้
+    <!-- Controls Bar (Screen Only) -->
+    <div class="controls-bar no-print">
+        <button onclick="window.close()" class="btn btn-close">
+            <i class="fas fa-arrow-left"></i> ปิดหน้านี้
         </button>
-        <button onclick="window.print()" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold shadow-md hover:bg-blue-700 transition flex items-center">
-            <i class="fas fa-print mr-2"></i> พิมพ์เอกสาร / บันทึกเป็น PDF
-        </button>
+        <div class="controls-right">
+            <label id="exec-toggle-sign-wrap" class="toggle-pill hidden">
+                <input type="checkbox" id="exec-toggle-sign" checked onchange="toggleExecDirectorSign(this.checked)">
+                <span>แสดงลายเซ็นผู้บริหาร</span>
+            </label>
+            <button onclick="window.print()" class="btn btn-print">
+                <i class="fas fa-print"></i> พิมพ์เอกสาร / บันทึกเป็น PDF
+            </button>
+        </div>
     </div>
 
     <!-- Document Page -->
-    <div class="page shadow-lg rounded-sm" id="report-page">
-        <div class="logo-container text-center mb-2">
-            <img id="exec-logo" src="" alt="Logo" class="h-16 mx-auto hidden">
-        </div>
-        
-        <div class="header-title">รายงานสรุปสารสนเทศผลการนิเทศการจัดการเรียนรู้ ภาพรวมโรงเรียน</div>
-        <div class="header-sub" id="exec-school-name">โรงเรียน...</div>
-        
-        <div class="text-center font-bold text-slate-700 mb-4" id="exec-filter-info">
-            ประจำปีการศึกษา - ภาคเรียนที่ -
+    <div class="page" id="report-page">
+        <div class="doc-accent"></div>
+
+        <div class="doc-header">
+            <div class="logo-wrap">
+                <img id="exec-logo" src="" alt="Logo" referrerpolicy="no-referrer" class="hidden">
+            </div>
+            <h1 class="header-title">รายงานสรุปสารสนเทศผลการนิเทศการจัดการเรียนรู้ ภาพรวมโรงเรียน</h1>
+            <div class="header-sub" id="exec-school-name">โรงเรียน...</div>
+            <div class="header-meta" id="exec-filter-info">ประจำปีการศึกษา ทั้งหมด  ภาคเรียนที่ ทั้งหมด</div>
         </div>
 
         <!-- Section 1: Stats Overview -->
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-label">จำนวนครูผู้สอนที่รับการนิเทศ</div>
-                <div class="stat-value" id="stat-teachers-val">0 คน</div>
+                <div class="stat-label">ครูที่รับการนิเทศ</div>
+                <div class="stat-value" id="stat-teachers-val">-</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-label">จำนวนครั้งการนิเทศทั้งหมด</div>
-                <div class="stat-value" id="stat-records-val">0 ครั้ง</div>
+            <div class="stat-card indigo">
+                <div class="stat-label">จำนวนการนิเทศ</div>
+                <div class="stat-value" id="stat-records-val">-</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-label">คะแนนเฉลี่ยร้อยละภาพรวม</div>
-                <div class="stat-value" id="stat-avg-val">0.00%</div>
+            <div class="stat-card emerald">
+                <div class="stat-label">คะแนนเฉลี่ยรวม</div>
+                <div class="stat-value" id="stat-avg-val">-</div>
+            </div>
+            <div class="stat-card amber">
+                <div class="stat-label">ผู้บริหารลงนามแล้ว</div>
+                <div class="stat-value" id="stat-signed-val">-</div>
             </div>
         </div>
 
-        <!-- Section 2: Summary by Department -->
-        <div class="font-bold text-slate-800 mb-2">1. สรุปผลการประเมินแยกตามกลุ่มสาระการเรียนรู้</div>
-        <table class="exec-table mb-4">
+        <!-- Section 2: Department Summary Table -->
+        <div class="section-heading">1. สรุปผลการประเมินแยกตามกลุ่มสาระการเรียนรู้</div>
+        <table class="exec-table">
             <thead>
                 <tr>
-                    <th width="8%">ลำดับ</th>
-                    <th width="42%">กลุ่มสาระการเรียนรู้</th>
-                    <th width="15%">จำนวนครู (คน)</th>
-                    <th width="15%">จำนวนครั้ง</th>
-                    <th width="20%">คะแนนเฉลี่ย (%)</th>
+                    <th style="width: 8%;">ลำดับ</th>
+                    <th style="width: 44%;">กลุ่มสาระการเรียนรู้</th>
+                    <th style="width: 16%;">จำนวนครู (คน)</th>
+                    <th style="width: 16%;">จำนวนครั้ง</th>
+                    <th style="width: 16%;">คะแนนเฉลี่ย (%)</th>
                 </tr>
             </thead>
             <tbody id="dept-table-body">
-                <tr><td colspan="5" class="text-center text-gray-500">กำลังโหลด...</td></tr>
+                <tr><td colspan="5" class="text-center">กำลังโหลดข้อมูล...</td></tr>
             </tbody>
         </table>
 
-        <!-- Section 3: Summary by Quality Level -->
-        <div class="font-bold text-slate-800 mb-2">2. สัดส่วนระดับคุณภาพผลการประเมิน</div>
-        <table class="exec-table mb-4">
+        <!-- Section 3: Quality Levels Table -->
+        <div class="section-heading">2. สัดส่วนระดับคุณภาพผลการประเมิน</div>
+        <table class="exec-table">
             <thead>
                 <tr>
-                    <th width="40%">ระดับผลการประเมิน</th>
-                    <th width="30%">จำนวน (ครั้ง)</th>
-                    <th width="30%">คิดเป็นร้อยละ (%)</th>
+                    <th style="width: 52%;">ระดับผลการประเมิน</th>
+                    <th style="width: 24%;">จำนวน (ครั้ง)</th>
+                    <th style="width: 24%;">คิดเป็นร้อยละ (%)</th>
                 </tr>
             </thead>
             <tbody id="level-table-body">
-                <tr><td colspan="3" class="text-center text-gray-500">กำลังโหลด...</td></tr>
+                <tr><td colspan="3" class="text-center">กำลังโหลดข้อมูล...</td></tr>
             </tbody>
         </table>
 
         <!-- Section 4: Detailed Supervision List -->
-        <div class="font-bold text-slate-800 mb-2">3. รายละเอียดผลการนิเทศรายบุคคล</div>
-        <table class="exec-table mb-6">
+        <div class="section-heading">3. รายละเอียดผลการนิเทศรายบุคคล</div>
+        <table class="exec-table">
             <thead>
                 <tr>
-                    <th width="6%">ที่</th>
-                    <th width="16%">วันที่นิเทศ</th>
-                    <th width="24%">ครูผู้รับการนิเทศ</th>
-                    <th width="20%">กลุ่มสาระฯ</th>
-                    <th width="14%">ผู้นิเทศ</th>
-                    <th width="10%">ร้อยละ</th>
-                    <th width="10%">ระดับ</th>
+                    <th style="width: 6%;">ที่</th>
+                    <th style="width: 16%;">วันที่นิเทศ</th>
+                    <th style="width: 22%;">ครูผู้รับการนิเทศ</th>
+                    <th style="width: 18%;">กลุ่มสาระฯ</th>
+                    <th style="width: 16%;">ผู้นิเทศ</th>
+                    <th style="width: 10%;">ร้อยละ</th>
+                    <th style="width: 12%;">ระดับ</th>
                 </tr>
             </thead>
             <tbody id="records-table-body">
-                <tr><td colspan="7" class="text-center text-gray-500">กำลังโหลด...</td></tr>
+                <tr><td colspan="7" class="text-center">กำลังโหลดข้อมูล...</td></tr>
             </tbody>
         </table>
 
         <!-- Signatures -->
         <div class="sign-section">
             <div class="sign-box">
-                <p>ลงชื่อ..........................................................</p>
-                <div class="sign-line"></div>
-                <p>(..........................................................)</p>
-                <p>ตำแหน่ง หัวหน้างานนิเทศการสอน</p>
+                <div class="sign-line-wrap">
+                    <p>ลงชื่อ<span class="sign-dots-wrap"><img id="exec-deputy-sign" src="" alt="ลายเซ็นรองผู้อำนวยการ" referrerpolicy="no-referrer" class="hidden exec-sign-img">..........................................................</span></p>
+                </div>
+                <p>( <span id="exec-deputy-name">..........................................................</span> )</p>
+                <p id="exec-deputy-title">ตำแหน่ง หัวหน้างานนิเทศการสอน</p>
             </div>
             <div class="sign-box">
-                <p>ลงชื่อ..........................................................</p>
-                <div class="sign-line"></div>
-                <p>(..........................................................)</p>
+                <div class="sign-line-wrap">
+                    <p>ลงชื่อ<span class="sign-dots-wrap"><img id="exec-director-sign" src="" alt="ลายเซ็นผู้อำนวยการ" referrerpolicy="no-referrer" class="hidden exec-sign-img">..........................................................</span></p>
+                </div>
+                <p>( <span id="exec-director-name">..........................................................</span> )</p>
                 <p>ตำแหน่ง ผู้อำนวยการโรงเรียน</p>
             </div>
         </div>
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const year = urlParams.get('year') || 'all';
-            const term = urlParams.get('term') || 'all';
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
 
-            document.getElementById('exec-filter-info').textContent = 
-                `ประจำปีการศึกษา ${year === 'all' ? 'ทั้งหมด' : year}  ภาคเรียนที่ ${term === 'all' ? 'ทั้งหมด' : term}`;
-
-            // Load Settings (School Name & Logo)
-            if (typeof callGAS === 'function') {
-                callGAS('getSettings')
-                    .then(res => {
-                        if (res && res.success && res.data) {
-                            if (res.data.school_name) {
-                                document.getElementById('exec-school-name').textContent = res.data.school_name;
-                                document.title = "รายงานสรุปผู้บริหาร - " + res.data.school_name;
-                            }
-                            if (res.data.school_logo) {
-                                const logoImg = document.getElementById('exec-logo');
-                                logoImg.src = res.data.school_logo;
-                                logoImg.classList.remove('hidden');
-                            }
-                        }
-                    }).catch(e => console.warn(e));
+        function setExecDriveImage(imgEl, rawUrl) {
+            if (!imgEl || !rawUrl) return;
+            imgEl.referrerPolicy = 'no-referrer';
+            const cleanUrl = String(rawUrl).trim();
+            let fileId = '';
+            if (cleanUrl.includes('drive.google.com')) {
+                if (cleanUrl.includes('id=')) fileId = cleanUrl.split('id=')[1].split('&')[0];
+                else if (cleanUrl.includes('/file/d/')) fileId = cleanUrl.split('/file/d/')[1].split('/')[0];
+            } else if (cleanUrl.includes('lh3.googleusercontent.com/d/')) {
+                fileId = cleanUrl.split('lh3.googleusercontent.com/d/')[1].split('?')[0].split('=')[0];
             }
-
-            // Load Report Analytics Data
-            const fetchYear = year === 'all' ? '' : year;
-            const fetchTerm = term === 'all' ? '' : term;
-
-            let reportApiUrl = `../api/api.php?action=getReportData&year=${fetchYear}&term=${fetchTerm}`;
-            if (typeof GAS_API_URL !== 'undefined' && GAS_API_URL) {
-                reportApiUrl = `${GAS_API_URL}?action=getReportData&year=${fetchYear}&term=${fetchTerm}`;
+            if (!fileId) {
+                imgEl.src = cleanUrl;
+                imgEl.classList.remove('hidden');
+                return;
             }
+            const urls = [
+                `https://lh3.googleusercontent.com/d/${fileId}`,
+                `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`,
+                `https://drive.google.com/uc?export=view&id=${fileId}`
+            ];
+            let i = 0;
+            imgEl.onerror = function() {
+                i++;
+                if (i < urls.length) imgEl.src = urls[i];
+            };
+            imgEl.src = urls[0];
+            imgEl.classList.remove('hidden');
+        }
 
-            fetch(reportApiUrl)
-                .then(res => res.json())
-                .then(res => {
-                    if (res.success && res.data) {
-                        const records = res.data;
-
-                        // Stats
-                        const totalRecords = records.length;
-                        const uniqueTeachers = new Set(records.map(r => r.teacher)).size;
-                        const avgScore = totalRecords > 0 
-                            ? (records.reduce((acc, r) => acc + (parseFloat(r.percent) || 0), 0) / totalRecords).toFixed(2)
-                            : "0.00";
-
-                        document.getElementById('stat-teachers-val').textContent = uniqueTeachers + ' คน';
-                        document.getElementById('stat-records-val').textContent = totalRecords + ' ครั้ง';
-                        document.getElementById('stat-avg-val').textContent = avgScore + '%';
-
-                        // Department Summary
-                        const deptMap = {};
-                        records.forEach(r => {
-                            const dept = r.department || 'ไม่ระบุกลุ่มสาระ';
-                            if (!deptMap[dept]) {
-                                deptMap[dept] = { teachers: new Set(), count: 0, totalPercent: 0 };
-                            }
-                            deptMap[dept].teachers.add(r.teacher);
-                            deptMap[dept].count += 1;
-                            deptMap[dept].totalPercent += (parseFloat(r.percent) || 0);
-                        });
-
-                        let deptHtml = '';
-                        let index = 1;
-                        Object.keys(deptMap).forEach(dept => {
-                            const d = deptMap[dept];
-                            const deptAvg = (d.totalPercent / d.count).toFixed(2);
-                            deptHtml += `
-                                <tr>
-                                    <td class="text-center">${index++}</td>
-                                    <td>${dept}</td>
-                                    <td class="text-center">${d.teachers.size}</td>
-                                    <td class="text-center">${d.count}</td>
-                                    <td class="text-center font-bold">${deptAvg}%</td>
-                                </tr>
-                            `;
-                        });
-                        document.getElementById('dept-table-body').innerHTML = deptHtml || '<tr><td colspan="5" class="text-center">ไม่พบข้อมูล</td></tr>';
-
-                        // Level Summary
-                        const levelMap = { 'ดีมาก': 0, 'ดี': 0, 'พอใช้': 0, 'ควรปรับปรุง': 0, 'ไม่ผ่าน': 0 };
-                        records.forEach(r => {
-                            const lvl = r.level || 'ดีมาก';
-                            levelMap[lvl] = (levelMap[lvl] || 0) + 1;
-                        });
-
-                        let levelHtml = '';
-                        Object.keys(levelMap).forEach(lvl => {
-                            const count = levelMap[lvl];
-                            const pct = totalRecords > 0 ? ((count / totalRecords) * 100).toFixed(2) : '0.00';
-                            levelHtml += `
-                                <tr>
-                                    <td>${lvl}</td>
-                                    <td class="text-center">${count}</td>
-                                    <td class="text-center">${pct}%</td>
-                                </tr>
-                            `;
-                        });
-                        document.getElementById('level-table-body').innerHTML = levelHtml;
-
-                        // Records Detail Table
-                        let recHtml = '';
-                        records.forEach((r, idx) => {
-                            recHtml += `
-                                <tr>
-                                    <td class="text-center">${idx + 1}</td>
-                                    <td class="text-center">${formatDateThai(r.date)}</td>
-                                    <td>${r.teacher || '-'}</td>
-                                    <td>${r.department || '-'}</td>
-                                    <td>${r.observer || '-'}</td>
-                                    <td class="text-center font-bold">${r.percent || 0}%</td>
-                                    <td class="text-center">${r.level || '-'}</td>
-                                </tr>
-                            `;
-                        });
-                        document.getElementById('records-table-body').innerHTML = recHtml || '<tr><td colspan="7" class="text-center">ไม่พบข้อมูล</td></tr>';
-                    }
-                })
-                .catch(err => {
-                    console.error(err);
-                });
-        });
+        function toggleExecDirectorSign(show) {
+            document.querySelectorAll('.exec-sign-img').forEach(el => {
+                if (el.dataset.hasSign === '1') {
+                    el.classList.toggle('hidden', !show);
+                }
+            });
+        }
 
         function formatDateThai(dateStr) {
             if (!dateStr || dateStr === '-') return '-';
@@ -354,10 +486,219 @@
                 date = new Date(dateStr);
             }
             if (isNaN(date.getTime())) return dateStr;
-
             const thaiMonthsFull = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
             return `${date.getDate()} ${thaiMonthsFull[date.getMonth()]} ${date.getFullYear() + 543}`;
         }
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const year = urlParams.get('year') || 'all';
+            const term = urlParams.get('term') || 'all';
+
+            const todayThai = formatDateThai(new Date().toISOString().slice(0, 10));
+            document.getElementById('exec-filter-info').textContent =
+                `ประจำปีการศึกษา ${year === 'all' ? 'ทั้งหมด' : year}  ภาคเรียนที่ ${term === 'all' ? 'ทั้งหมด' : term}  |  วันที่พิมพ์รายงาน ${todayThai}`;
+
+            // ดึง session_token จาก localStorage
+            let sessionToken = '';
+            const sessionStr = localStorage.getItem('user_session');
+            if (sessionStr) {
+                try {
+                    const sessionObj = JSON.parse(sessionStr);
+                    if (sessionObj && sessionObj.session_token) {
+                        sessionToken = sessionObj.session_token;
+                    }
+                } catch (e) {}
+            }
+
+            if (!sessionToken) {
+                const msg = '<tr><td colspan="7" class="text-center" style="color:#b91c1c; padding:16px;">กรุณาเข้าสู่ระบบก่อนเปิดดูรายงานสรุปผู้บริหาร</td></tr>';
+                document.getElementById('dept-table-body').innerHTML = '<tr><td colspan="5" class="text-center" style="color:#b91c1c;">ยังไม่ได้เข้าสู่ระบบ</td></tr>';
+                document.getElementById('level-table-body').innerHTML = '<tr><td colspan="3" class="text-center" style="color:#b91c1c;">ยังไม่ได้เข้าสู่ระบบ</td></tr>';
+                document.getElementById('records-table-body').innerHTML = msg;
+                return;
+            }
+
+            let evalCriteria = [];
+            const fetchYear = year === 'all' ? '' : year;
+            const fetchTerm = term === 'all' ? '' : term;
+
+            const settingsUrl = `${GAS_API_URL}?action=getSettings&session_token=${encodeURIComponent(sessionToken)}`;
+            const reportUrl = `${GAS_API_URL}?action=getReportData&year=${encodeURIComponent(fetchYear)}&term=${encodeURIComponent(fetchTerm)}&session_token=${encodeURIComponent(sessionToken)}`;
+
+            try {
+                const [settingsRes, reportRes] = await Promise.all([
+                    fetch(settingsUrl).then(r => r.json()).catch(() => null),
+                    fetch(reportUrl).then(r => r.json())
+                ]);
+
+                // 1. Apply School Settings & Executive Signatures
+                if (settingsRes && settingsRes.success && settingsRes.data) {
+                    const s = settingsRes.data;
+                    if (s.school_name) {
+                        document.getElementById('exec-school-name').textContent = s.school_name;
+                        document.title = "รายงานสรุปผู้บริหาร - " + s.school_name;
+                    }
+                    if (s.school_logo) {
+                        const logoImg = document.getElementById('exec-logo');
+                        setExecDriveImage(logoImg, s.school_logo);
+                        const fav = document.getElementById('school-logo-favicon');
+                        if (fav) fav.href = s.school_logo;
+                    }
+                    if (s.director_name) {
+                        document.getElementById('exec-director-name').textContent = s.director_name;
+                    }
+                    if (s.deputy_director_name) {
+                        document.getElementById('exec-deputy-name').textContent = s.deputy_director_name;
+                        document.getElementById('exec-deputy-title').textContent = 'ตำแหน่ง รองผู้อำนวยการโรงเรียน';
+                    }
+                    if (Array.isArray(s.evaluation_criteria)) {
+                        evalCriteria = s.evaluation_criteria;
+                    }
+
+                    let hasAnyExecSign = false;
+                    if (s.director_signature) {
+                        const dirSignEl = document.getElementById('exec-director-sign');
+                        if (dirSignEl) {
+                            dirSignEl.dataset.hasSign = '1';
+                            setExecDriveImage(dirSignEl, s.director_signature);
+                            hasAnyExecSign = true;
+                        }
+                    }
+                    if (s.deputy_director_signature) {
+                        const depSignEl = document.getElementById('exec-deputy-sign');
+                        if (depSignEl) {
+                            depSignEl.dataset.hasSign = '1';
+                            setExecDriveImage(depSignEl, s.deputy_director_signature);
+                            hasAnyExecSign = true;
+                        }
+                    }
+                    if (hasAnyExecSign) {
+                        const toggleWrap = document.getElementById('exec-toggle-sign-wrap');
+                        if (toggleWrap) toggleWrap.classList.remove('hidden');
+                    }
+                }
+
+                // 2. Render Report Analytics Data
+                if (!reportRes || !reportRes.success || !Array.isArray(reportRes.data)) {
+                    const errText = (reportRes && reportRes.message) ? reportRes.message : 'ไม่สามารถดึงข้อมูลรายงานได้';
+                    document.getElementById('dept-table-body').innerHTML = `<tr><td colspan="5" class="text-center" style="color:#b91c1c;">${escapeHTML(errText)}</td></tr>`;
+                    document.getElementById('level-table-body').innerHTML = `<tr><td colspan="3" class="text-center" style="color:#b91c1c;">${escapeHTML(errText)}</td></tr>`;
+                    document.getElementById('records-table-body').innerHTML = `<tr><td colspan="7" class="text-center" style="color:#b91c1c;">${escapeHTML(errText)}</td></tr>`;
+                    return;
+                }
+
+                const records = reportRes.data;
+                const totalRecords = records.length;
+                const uniqueTeachers = new Set(records.map(r => (r.teacher || '').trim()).filter(Boolean)).size;
+                const avgScore = totalRecords > 0
+                    ? (records.reduce((acc, r) => acc + (parseFloat(r.percent) || 0), 0) / totalRecords).toFixed(2)
+                    : '0.00';
+                const signedCount = records.filter(r => Boolean(r.sign_director || r.director_ack)).length;
+
+                document.getElementById('stat-teachers-val').textContent = `${uniqueTeachers} คน`;
+                document.getElementById('stat-records-val').textContent = `${totalRecords} ครั้ง`;
+                document.getElementById('stat-avg-val').textContent = `${avgScore}%`;
+                document.getElementById('stat-signed-val').textContent = `${signedCount} / ${totalRecords}`;
+
+                // Department Summary
+                const deptMap = {};
+                records.forEach(r => {
+                    const dept = (r.department || '').trim() || 'ไม่ระบุกลุ่มสาระ';
+                    if (!deptMap[dept]) {
+                        deptMap[dept] = { teachers: new Set(), count: 0, totalPercent: 0 };
+                    }
+                    if (r.teacher) deptMap[dept].teachers.add(r.teacher);
+                    deptMap[dept].count += 1;
+                    deptMap[dept].totalPercent += (parseFloat(r.percent) || 0);
+                });
+
+                let deptHtml = '';
+                let deptIdx = 1;
+                Object.keys(deptMap).forEach(dept => {
+                    const d = deptMap[dept];
+                    const deptAvg = (d.totalPercent / d.count).toFixed(2);
+                    deptHtml += `
+                        <tr>
+                            <td class="text-center">${deptIdx++}</td>
+                            <td>${escapeHTML(dept)}</td>
+                            <td class="text-center">${d.teachers.size}</td>
+                            <td class="text-center">${d.count}</td>
+                            <td class="text-center font-bold" style="color:#1e40af;">${deptAvg}%</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('dept-table-body').innerHTML = deptHtml || '<tr><td colspan="5" class="text-center" style="color:#64748b;">ไม่มีข้อมูลการนิเทศ</td></tr>';
+
+                // Level Summary (ใช้เกณฑ์จากตั้งค่าระบบถ้ามี)
+                const levelMap = {};
+                if (evalCriteria.length > 0) {
+                    evalCriteria.forEach(c => {
+                        if (c && c.name) levelMap[String(c.name).trim()] = 0;
+                    });
+                } else {
+                    ['ดีมาก', 'ดี', 'ปานกลาง', 'พอใช้', 'ปรับปรุง'].forEach(k => levelMap[k] = 0);
+                }
+
+                records.forEach(r => {
+                    const pct = parseFloat(r.percent) || 0;
+                    let resolvedLvl = String(r.level || '').trim();
+                    if (evalCriteria.length > 0) {
+                        const matched = evalCriteria.find(c => pct >= Number(c.min) && pct <= Number(c.max));
+                        if (matched && matched.name) resolvedLvl = String(matched.name).trim();
+                    }
+                    if (!resolvedLvl) resolvedLvl = 'ไม่ระบุ';
+                    levelMap[resolvedLvl] = (levelMap[resolvedLvl] || 0) + 1;
+                });
+
+                let levelHtml = '';
+                Object.keys(levelMap).forEach(lvl => {
+                    const count = levelMap[lvl];
+                    const pct = totalRecords > 0 ? ((count / totalRecords) * 100).toFixed(2) : '0.00';
+                    levelHtml += `
+                        <tr>
+                            <td class="font-bold">${escapeHTML(lvl)}</td>
+                            <td class="text-center">${count}</td>
+                            <td class="text-center font-bold">${pct}%</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('level-table-body').innerHTML = levelHtml || '<tr><td colspan="3" class="text-center" style="color:#64748b;">ไม่มีข้อมูล</td></tr>';
+
+                // Records Detail Table
+                let recHtml = '';
+                records.forEach((r, idx) => {
+                    const pctVal = parseFloat(r.percent) || 0;
+                    let lvlText = String(r.level || '-').trim();
+                    if (evalCriteria.length > 0) {
+                        const matched = evalCriteria.find(c => pctVal >= Number(c.min) && pctVal <= Number(c.max));
+                        if (matched && matched.name) lvlText = String(matched.name).trim();
+                    }
+                    let badgeCls = 'badge-level';
+                    if (['ดีมาก', 'ยอดเยี่ยม', 'ดีเลิศ'].includes(lvlText)) badgeCls += ' high';
+                    else if (['ปานกลาง', 'พอใช้'].includes(lvlText)) badgeCls += ' mid';
+                    else if (['ปรับปรุง', 'ควรปรับปรุง', 'ควรพัฒนา', 'ไม่ผ่าน'].includes(lvlText)) badgeCls += ' low';
+
+                    recHtml += `
+                        <tr>
+                            <td class="text-center">${idx + 1}</td>
+                            <td class="text-center">${escapeHTML(formatDateThai(r.date))}</td>
+                            <td class="font-bold">${escapeHTML(r.teacher || '-')}</td>
+                            <td>${escapeHTML(r.department || '-')}</td>
+                            <td>${escapeHTML(r.observer || '-')}</td>
+                            <td class="text-center font-bold" style="color:#1e40af;">${r.percent || 0}%</td>
+                            <td class="text-center"><span class="${badgeCls}">${escapeHTML(lvlText)}</span></td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('records-table-body').innerHTML = recHtml || '<tr><td colspan="7" class="text-center" style="color:#64748b;">ไม่มีข้อมูลการนิเทศ</td></tr>';
+
+            } catch (err) {
+                console.error(err);
+                const errRow = `<tr><td colspan="7" class="text-center" style="color:#b91c1c;">เกิดข้อผิดพลาดในการโหลดข้อมูล: ${escapeHTML(err.message)}</td></tr>`;
+                document.getElementById('records-table-body').innerHTML = errRow;
+            }
+        });
     </script>
 </body>
 </html>
