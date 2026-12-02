@@ -1,30 +1,42 @@
 <div id="view-supervision_list" class="view-section view-hidden">
-    <div class="bg-white rounded-xl shadow-lg p-6 border border-blue-100">
-        <div class="flex justify-between items-center mb-6 border-b pb-4 flex-wrap gap-4">
-            <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-edit text-school mr-2"></i> เลือกครูเพื่อบันทึกการนิเทศ</h2>
-            
-            <div class="flex-1 min-w-[200px] max-w-sm ml-auto mr-4">
+    <div class="bg-white rounded-2xl shadow-sm p-5 md:p-6 border border-slate-200/90 space-y-5">
+        <!-- Header & Search -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#172554] to-[#2563eb] text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fas fa-clipboard-check text-lg"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 leading-tight">เลือกครูเพื่อบันทึกการนิเทศ</h2>
+                    <p class="text-xs md:text-sm text-slate-500 mt-0.5">ค้นหาและเลือกรายชื่อครูผู้สอนที่ต้องการดำเนินการนิเทศการจัดการเรียนรู้</p>
+                </div>
+            </div>
+
+            <div class="w-full sm:w-72 md:w-80">
                 <div class="relative">
-                    <input type="text" id="searchSupervision" onkeyup="filterSupervision()" placeholder="ค้นหาชื่อครู, กลุ่มสาระ, ตำแหน่ง..." class="w-full border border-gray-300 rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:border-school focus:ring-1 focus:ring-school transition-colors">
-                    <div class="absolute left-3 top-2.5 text-gray-400">
-                        <i class="fas fa-search"></i>
+                    <input type="text" id="searchSupervision" onkeyup="filterSupervision()"
+                        placeholder="ค้นหาชื่อครู, กลุ่มสาระ, ตำแหน่ง..."
+                        class="w-full border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-sm bg-slate-50/70 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 transition">
+                    <div class="absolute left-3.5 top-2.5 text-slate-400">
+                        <i class="fas fa-search text-sm"></i>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="overflow-x-auto rounded-lg border border-blue-100 shadow-sm">
-            <table class="min-w-full divide-y divide-blue-200">
-                <thead class="bg-school text-white">
+        <!-- Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+            <table class="min-w-full divide-y divide-slate-200">
+                <thead class="bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e3a8a] text-white">
                     <tr>
-                        <th class="px-6 py-4 text-left text-xs font-semibold uppercase">ชื่อ-นามสกุล ครู (ผู้รับการนิเทศ)</th>
-                        <th class="px-6 py-4 text-left text-xs font-semibold uppercase">กลุ่มสาระการเรียนรู้</th>
-                        <th class="px-6 py-4 text-left text-xs font-semibold uppercase">ตำแหน่ง</th>
-                        <th class="px-6 py-4 text-center text-xs font-semibold uppercase">ดำเนินการ</th>
+                        <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">ชื่อ-นามสกุล ครู (ผู้รับการนิเทศ)</th>
+                        <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">กลุ่มสาระการเรียนรู้</th>
+                        <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">ตำแหน่ง</th>
+                        <th class="px-5 py-3.5 text-center text-xs font-semibold uppercase tracking-wider">ดำเนินการ</th>
                     </tr>
                 </thead>
-                <tbody class="bg-white divide-y divide-blue-50" id="supervision-list-table-body">
-                    <tr><td colspan="4" class="text-center py-4 text-gray-500">กำลังโหลดข้อมูล...</td></tr>
+                <tbody class="bg-white divide-y divide-slate-100" id="supervision-list-table-body">
+                    <tr><td colspan="4" class="text-center py-6 text-slate-400 text-sm">กำลังโหลดข้อมูล...</td></tr>
                 </tbody>
             </table>
         </div>

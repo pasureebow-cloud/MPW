@@ -1,53 +1,72 @@
 <div id="view-settings" class="view-section view-hidden">
-    <div class="bg-white rounded-xl shadow-lg p-6 border border-blue-100">
-        <div class="flex justify-between items-center mb-6 border-b pb-4">
-            <h2 class="text-2xl font-bold text-gray-800"><i class="fas fa-cog text-school mr-2"></i> ตั้งค่าระบบ</h2>
+    <div class="bg-white rounded-2xl shadow-sm p-5 md:p-6 border border-slate-200/90 space-y-5">
+        <!-- Header -->
+        <div class="flex items-center gap-3.5 border-b border-slate-100 pb-4">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#172554] to-[#2563eb] text-white flex items-center justify-center shadow-md shrink-0">
+                <i class="fas fa-cog text-lg"></i>
+            </div>
+            <div>
+                <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 leading-tight">ตั้งค่าระบบ</h2>
+                <p class="text-xs md:text-sm text-slate-500 mt-0.5">จัดการข้อมูลสถานศึกษา ลายเซ็นผู้บริหาร การแจ้งเตือน แบบประเมิน และภาคเรียน</p>
+            </div>
         </div>
 
         <!-- Tabs -->
-        <div class="flex space-x-4 border-b border-gray-200 mb-6">
-            <button onclick="switchSettingsTab('general')" id="tab-btn-general" class="pb-2 px-1 font-semibold text-school border-b-2 border-school focus:outline-none">ข้อมูลทั่วไป</button>
-            <button onclick="switchSettingsTab('evaluation')" id="tab-btn-evaluation" class="pb-2 px-1 font-semibold text-gray-500 hover:text-school focus:outline-none">หัวข้อประเมิน</button>
-            <button onclick="switchSettingsTab('terms')" id="tab-btn-terms" class="pb-2 px-1 font-semibold text-gray-500 hover:text-school focus:outline-none">ภาคเรียน</button>
+        <div class="flex flex-wrap gap-5 border-b border-slate-200">
+            <button onclick="switchSettingsTab('general')" id="tab-btn-general" class="pb-2.5 px-1 text-sm font-bold text-school border-b-2 border-school focus:outline-none transition">
+                <i class="fas fa-school mr-1.5"></i>ข้อมูลทั่วไป
+            </button>
+            <button onclick="switchSettingsTab('evaluation')" id="tab-btn-evaluation" class="pb-2.5 px-1 text-sm font-semibold text-gray-500 hover:text-school focus:outline-none transition">
+                <i class="fas fa-list-ol mr-1.5"></i>หัวข้อประเมิน
+            </button>
+            <button onclick="switchSettingsTab('terms')" id="tab-btn-terms" class="pb-2.5 px-1 text-sm font-semibold text-gray-500 hover:text-school focus:outline-none transition">
+                <i class="fas fa-calendar-alt mr-1.5"></i>ภาคเรียน
+            </button>
         </div>
 
         <!-- Tab Content: General Settings -->
         <div id="tab-content-general" class="space-y-6">
-            <form id="generalSettingsForm" onsubmit="event.preventDefault(); saveGeneralSettings();">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form id="generalSettingsForm" onsubmit="event.preventDefault(); saveGeneralSettings();" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อโรงเรียน</label>
-                        <input type="text" id="setting_school_name" name="school_name" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-school focus:border-school border p-2" value="">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">ชื่อโรงเรียน</label>
+                        <input type="text" id="setting_school_name" name="school_name"
+                            class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition" value="">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">โลโก้โรงเรียน (รูปภาพ)</label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">โลโก้โรงเรียน (รูปภาพ)</label>
                         <div class="flex items-center gap-4">
-                            <div class="w-20 h-20 rounded-xl border border-blue-200 bg-white shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+                            <div class="w-16 h-16 rounded-xl border border-slate-200 bg-slate-50 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
                                 <img id="current_logo" alt="ตัวอย่างโลโก้โรงเรียน" referrerpolicy="no-referrer" class="hidden w-full h-full object-contain p-1">
-                                <div id="current_logo_placeholder" class="text-gray-400 text-[11px] flex flex-col items-center justify-center text-center px-1">
-                                    <i class="fas fa-image text-xl mb-0.5"></i>
+                                <div id="current_logo_placeholder" class="text-slate-400 text-[10px] flex flex-col items-center justify-center text-center px-1">
+                                    <i class="fas fa-image text-lg mb-0.5"></i>
                                     <span>ไม่มีโลโก้</span>
                                 </div>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <input type="file" id="setting_school_logo" name="school_logo" accept="image/png, image/jpeg, image/webp" onchange="previewSchoolLogo(this)" class="w-full border-gray-300 rounded-md shadow-sm border p-1.5 text-sm">
-                                <p class="text-xs text-gray-500 mt-1">ปล่อยว่างไว้หากไม่ต้องการเปลี่ยน (รองรับ PNG, JPG, WebP)</p>
+                                <input type="file" id="setting_school_logo" name="school_logo" accept="image/png, image/jpeg, image/webp" onchange="previewSchoolLogo(this)"
+                                    class="w-full border border-slate-200 rounded-xl p-1.5 text-xs text-slate-600 bg-white file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-semibold hover:file:bg-blue-100 cursor-pointer">
+                                <p class="text-[11px] text-slate-500 mt-1">ปล่อยว่างไว้หากไม่ต้องการเปลี่ยน (รองรับ PNG, JPG, WebP)</p>
                             </div>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อผู้อำนวยการ</label>
-                        <input type="text" id="setting_director_name" name="director_name" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-school focus:border-school border p-2" value="">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">ชื่อผู้อำนวยการ</label>
+                        <input type="text" id="setting_director_name" name="director_name"
+                            class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition" value="">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อรองผู้อำนวยการ</label>
-                        <input type="text" id="setting_deputy_director_name" name="deputy_director_name" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-school focus:border-school border p-2" value="">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">ชื่อรองผู้อำนวยการ</label>
+                        <input type="text" id="setting_deputy_director_name" name="deputy_director_name"
+                            class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none transition" value="">
                     </div>
-                    <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-4">
-                        <label class="block text-sm font-bold text-school mb-1">
-                            <i class="fas fa-pen-nib mr-1"></i> ลายเซ็นผู้อำนวยการโรงเรียน
+
+                    <!-- ลายเซ็นผู้อำนวยการ -->
+                    <div class="bg-slate-50/80 border border-slate-200/90 rounded-xl p-4">
+                        <label class="block text-sm font-bold text-slate-800 mb-1">
+                            <i class="fas fa-pen-nib text-blue-700 mr-1.5"></i>ลายเซ็นผู้อำนวยการโรงเรียน
                         </label>
-                        <p class="text-xs text-gray-500 mb-3">วาดลายเซ็นในกรอบ หรืออัปโหลดไฟล์รูปลายเซ็น (แนะนำ PNG พื้นหลังใส)</p>
+                        <p class="text-xs text-slate-500 mb-3">วาดลายเซ็นในกรอบ หรืออัปโหลดไฟล์รูปลายเซ็น (แนะนำ PNG พื้นหลังใส)</p>
                         <div class="flex flex-col items-center gap-3">
                             <div class="canvas-container relative shadow-sm overflow-hidden shrink-0" style="width: 300px; height: 150px;">
                                 <canvas id="padDirectorSetting" width="300" height="150" class="cursor-crosshair"></canvas>
@@ -58,22 +77,24 @@
                                 onchange="handleSignatureUpload(this, 'directorSetting')">
                             <div class="flex flex-wrap items-center justify-center gap-2">
                                 <button type="button" onclick="document.getElementById('uploadSignDirectorSetting').click()"
-                                    class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-blue-700 bg-white border border-blue-200 hover:bg-blue-100 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                    class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-blue-700 bg-white border border-blue-200 hover:bg-blue-50 px-3 py-1.5 rounded-lg shadow-sm transition">
                                     <i class="fas fa-upload"></i> อัปโหลดรูปลายเซ็น
                                 </button>
                                 <button type="button" onclick="clearSignature('directorSetting')"
-                                    class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-red-500 bg-white border border-red-200 hover:bg-red-50 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                    class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-rose-600 bg-white border border-rose-200 hover:bg-rose-50 px-3 py-1.5 rounded-lg shadow-sm transition">
                                     <i class="fas fa-eraser"></i> ล้าง / ลบลายเซ็น
                                 </button>
                             </div>
-                            <span id="director-setting-sign-status" class="text-xs text-gray-500">ยังไม่ได้บันทึกลายเซ็น</span>
+                            <span id="director-setting-sign-status" class="text-xs text-slate-500">ยังไม่ได้บันทึกลายเซ็น</span>
                         </div>
                     </div>
-                    <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-4">
-                        <label class="block text-sm font-bold text-school mb-1">
-                            <i class="fas fa-pen-nib mr-1"></i> ลายเซ็นรองผู้อำนวยการโรงเรียน
+
+                    <!-- ลายเซ็นรองผู้อำนวยการ -->
+                    <div class="bg-slate-50/80 border border-slate-200/90 rounded-xl p-4">
+                        <label class="block text-sm font-bold text-slate-800 mb-1">
+                            <i class="fas fa-pen-nib text-blue-700 mr-1.5"></i>ลายเซ็นรองผู้อำนวยการโรงเรียน
                         </label>
-                        <p class="text-xs text-gray-500 mb-3">วาดลายเซ็นในกรอบ หรืออัปโหลดไฟล์รูปลายเซ็น (แนะนำ PNG พื้นหลังใส)</p>
+                        <p class="text-xs text-slate-500 mb-3">วาดลายเซ็นในกรอบ หรืออัปโหลดไฟล์รูปลายเซ็น (แนะนำ PNG พื้นหลังใส)</p>
                         <div class="flex flex-col items-center gap-3">
                             <div class="canvas-container relative shadow-sm overflow-hidden shrink-0" style="width: 300px; height: 150px;">
                                 <canvas id="padDeputyDirectorSetting" width="300" height="150" class="cursor-crosshair"></canvas>
@@ -84,114 +105,133 @@
                                 onchange="handleSignatureUpload(this, 'deputyDirectorSetting')">
                             <div class="flex flex-wrap items-center justify-center gap-2">
                                 <button type="button" onclick="document.getElementById('uploadSignDeputyDirectorSetting').click()"
-                                    class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-blue-700 bg-white border border-blue-200 hover:bg-blue-100 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                    class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-blue-700 bg-white border border-blue-200 hover:bg-blue-50 px-3 py-1.5 rounded-lg shadow-sm transition">
                                     <i class="fas fa-upload"></i> อัปโหลดรูปลายเซ็น
                                 </button>
                                 <button type="button" onclick="clearSignature('deputyDirectorSetting')"
-                                    class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-red-500 bg-white border border-red-200 hover:bg-red-50 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                    class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-rose-600 bg-white border border-rose-200 hover:bg-rose-50 px-3 py-1.5 rounded-lg shadow-sm transition">
                                     <i class="fas fa-eraser"></i> ล้าง / ลบลายเซ็น
                                 </button>
                             </div>
-                            <span id="deputy-director-setting-sign-status" class="text-xs text-gray-500">ยังไม่ได้บันทึกลายเซ็น</span>
+                            <span id="deputy-director-setting-sign-status" class="text-xs text-slate-500">ยังไม่ได้บันทึกลายเซ็น</span>
                         </div>
                     </div>
 
                     <!-- การแจ้งเตือนอัตโนมัติ (Email / LINE Messaging API) -->
-                    <div class="md:col-span-2 bg-indigo-50/60 border border-indigo-100 rounded-xl p-4 space-y-4">
-                        <div>
-                            <label class="block text-sm font-bold text-indigo-900">
-                                <i class="fas fa-bell mr-1.5 text-indigo-600"></i> การแจ้งเตือนอัตโนมัติ (Email / LINE Messaging API)
-                            </label>
-                            <p class="text-xs text-gray-500 mt-0.5">แจ้งเตือนเมื่อมีบันทึกการนิเทศใหม่ส่งถึงผู้บริหาร และแจ้งกลับครูเมื่อผู้บริหารลงนามรับทราบแล้ว</p>
+                    <div class="md:col-span-2 bg-slate-50/90 border border-slate-200/90 rounded-xl p-5 space-y-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-[#172554] text-sky-300 flex items-center justify-center text-sm shrink-0">
+                                <i class="fas fa-bell"></i>
+                            </span>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-800">การแจ้งเตือนอัตโนมัติ (Email / LINE Messaging API)</label>
+                                <p class="text-xs text-slate-500">แจ้งเตือนเมื่อมีบันทึกการนิเทศใหม่ส่งถึงผู้บริหาร และแจ้งกลับครูเมื่อผู้บริหารลงนามรับทราบแล้ว</p>
+                            </div>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="bg-white rounded-lg border border-indigo-100 p-3 space-y-2.5">
-                                <label class="inline-flex items-center gap-2 text-sm font-semibold text-gray-800 cursor-pointer">
-                                    <input type="checkbox" id="setting_notify_email_enabled" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                            <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3 shadow-sm">
+                                <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+                                    <input type="checkbox" id="setting_notify_email_enabled" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 cursor-pointer">
                                     <span><i class="fas fa-envelope text-blue-600 mr-1"></i> เปิดการแจ้งเตือนทางอีเมล</span>
                                 </label>
                                 <div>
-                                    <label class="block text-xs font-medium text-gray-600 mb-1">อีเมลผู้บริหาร (สำหรับรับแจ้งเตือนบันทึกนิเทศใหม่)</label>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">อีเมลผู้บริหาร (สำหรับรับแจ้งเตือนบันทึกนิเทศใหม่)</label>
                                     <input type="email" id="setting_notify_director_email" placeholder="director@school.ac.th"
-                                        class="w-full border-gray-300 rounded-md shadow-sm border p-2 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                        class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none">
                                 </div>
                             </div>
-                            <div class="bg-white rounded-lg border border-indigo-100 p-3 space-y-2.5">
-                                <label class="inline-flex items-center gap-2 text-sm font-semibold text-gray-800 cursor-pointer">
-                                    <input type="checkbox" id="setting_notify_line_enabled" class="w-4 h-4 rounded text-green-600 focus:ring-green-500 cursor-pointer">
-                                    <span><i class="fab fa-line text-green-600 mr-1"></i> เปิดการแจ้งเตือนผ่าน LINE Messaging API</span>
+                            <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-3 shadow-sm">
+                                <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+                                    <input type="checkbox" id="setting_notify_line_enabled" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                                    <span><i class="fab fa-line text-emerald-600 mr-1"></i> เปิดการแจ้งเตือนผ่าน LINE Messaging API</span>
                                 </label>
-                                <div class="grid grid-cols-1 gap-2">
+                                <div class="grid grid-cols-1 gap-2.5">
                                     <div>
-                                        <label class="block text-xs font-medium text-gray-600 mb-1">Channel Access Token</label>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Channel Access Token</label>
                                         <input type="password" id="setting_notify_line_token" placeholder="วาง Channel Access Token ของ LINE OA"
-                                            class="w-full border-gray-300 rounded-md shadow-sm border p-2 text-xs focus:ring-green-500 focus:border-green-500">
+                                            class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none">
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-medium text-gray-600 mb-1">User ID หรือ Group ID ปลายทาง</label>
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">User ID หรือ Group ID ปลายทาง</label>
                                         <input type="text" id="setting_notify_line_to" placeholder="เช่น Cxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                                            class="w-full border-gray-300 rounded-md shadow-sm border p-2 text-xs focus:ring-green-500 focus:border-green-500">
+                                            class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 outline-none">
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="mt-6">
-                    <button type="submit" class="btn-school px-4 py-2 rounded shadow"><i class="fas fa-save mr-1"></i> บันทึกข้อมูลทั่วไป</button>
+                <div class="pt-2">
+                    <button type="submit" class="btn-school px-6 py-2.5 rounded-xl text-sm font-bold shadow-sm inline-flex items-center gap-2">
+                        <i class="fas fa-save"></i> บันทึกข้อมูลทั่วไป
+                    </button>
                 </div>
             </form>
         </div>
 
-        
         <!-- Tab Content: Evaluation Settings -->
-        <div id="tab-content-evaluation" class="hidden">
-            <div id="template-list-view">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-bold text-gray-700">รูปแบบแบบประเมินทั้งหมด</h3>
-                    <div>
-                        <button onclick="editGlobalTemplate()" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 text-sm mr-2 shadow-sm"><i class="fas fa-star mr-1"></i> แก้ไขรูปแบบเริ่มต้น</button>
-                        <button onclick="createNewTemplate()" class="bg-school text-white px-4 py-2 rounded hover:bg-school-dark text-sm shadow-sm"><i class="fas fa-plus mr-1"></i> สร้างรูปแบบใหม่</button>
+        <div id="tab-content-evaluation" class="hidden space-y-6">
+            <div id="template-list-view" class="space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <h3 class="text-base md:text-lg font-bold text-slate-800">รูปแบบแบบประเมินทั้งหมด</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="editGlobalTemplate()"
+                            class="bg-slate-600 hover:bg-slate-700 text-white px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold shadow-sm transition inline-flex items-center gap-1.5">
+                            <i class="fas fa-star text-amber-300"></i> แก้ไขรูปแบบเริ่มต้น
+                        </button>
+                        <button onclick="createNewTemplate()"
+                            class="btn-school text-white px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold shadow-sm transition inline-flex items-center gap-1.5">
+                            <i class="fas fa-plus"></i> สร้างรูปแบบใหม่
+                        </button>
                     </div>
                 </div>
-                <div class="overflow-x-auto rounded-lg border border-blue-100 shadow-sm mb-6">
-                    <table class="min-w-full divide-y divide-blue-200">
-                        <thead class="bg-school text-white">
+                <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e3a8a] text-white">
                             <tr>
-                                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">ชื่อรูปแบบประเมิน</th>
-                                <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider">จัดการ</th>
+                                <th class="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider">ชื่อรูปแบบประเมิน</th>
+                                <th class="px-5 py-3.5 text-center text-xs font-semibold uppercase tracking-wider">จัดการ</th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-blue-50" id="templates-table-body">
-                            <tr><td colspan="2" class="text-center py-4 text-gray-500">กำลังโหลด...</td></tr>
+                        <tbody class="bg-white divide-y divide-slate-100" id="templates-table-body">
+                            <tr><td colspan="2" class="text-center py-6 text-slate-400 text-sm">กำลังโหลด...</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
 
             <!-- Template Editor -->
-            <div id="template-editor-view" class="hidden">
-                <div class="flex items-center mb-4 border-b pb-3">
-                    <button onclick="closeTemplateEditor()" class="text-gray-500 hover:text-school mr-4"><i class="fas fa-arrow-left text-xl"></i></button>
-                    <h3 class="text-lg font-bold text-school" id="editor-title">แก้ไขรูปแบบแบบประเมิน</h3>
+            <div id="template-editor-view" class="hidden space-y-4">
+                <div class="flex items-center gap-3 border-b border-slate-200 pb-3">
+                    <button onclick="closeTemplateEditor()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h3 class="text-lg font-bold text-slate-900" id="editor-title">แก้ไขรูปแบบแบบประเมิน</h3>
                 </div>
 
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อรูปแบบ (เช่น ครูปฐมวัย, ครูประถม)</label>
-                    <input type="text" id="template_name_input" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-school focus:border-school border p-2">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">ชื่อรูปแบบ (เช่น ครูปฐมวัย, ครูประถม)</label>
+                    <input type="text" id="template_name_input"
+                        class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none">
                     <input type="hidden" id="template_id_input">
                 </div>
 
-                <div class="flex justify-between items-center mb-4 mt-6">
-                    <div class="bg-blue-50 p-4 rounded text-sm text-blue-800 border border-blue-200 flex-1 mr-4">
-                        <i class="fas fa-info-circle mr-1"></i> <b>คำแนะนำ:</b> เพิ่ม "หัวข้อหลัก" เพื่อเป็นหมวดหมู่ (ไม่มีคะแนน) และเพิ่ม "หัวข้อย่อย" เพื่อให้คะแนน 1-5
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div class="bg-blue-50/80 p-3.5 rounded-xl text-xs md:text-sm text-blue-900 border border-blue-200/80 flex-1">
+                        <i class="fas fa-info-circle mr-1.5 text-blue-600"></i><b>คำแนะนำ:</b> เพิ่ม "หัวข้อหลัก" เพื่อเป็นหมวดหมู่ (ไม่มีคะแนน) และเพิ่ม "หัวข้อย่อย" เพื่อให้คะแนน 1-5
                     </div>
-                    <button onclick="saveTemplateConfig()" class="btn-school px-4 py-2 rounded shadow shrink-0"><i class="fas fa-save mr-1"></i> บันทึกโครงสร้าง</button>
+                    <button onclick="saveTemplateConfig()" class="btn-school px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm shrink-0 inline-flex items-center gap-1.5">
+                        <i class="fas fa-save"></i> บันทึกโครงสร้าง
+                    </button>
                 </div>
 
-                <div class="mb-6 flex space-x-2">
-                    <button onclick="addConfigItem('main')" class="bg-school text-white px-3 py-2 rounded hover:bg-school-dark text-sm"><i class="fas fa-plus mr-1"></i> เพิ่มหัวข้อหลัก</button>
-                    <button onclick="addConfigItem('sub')" class="bg-blue-400 text-white px-3 py-2 rounded hover:bg-blue-600 text-sm"><i class="fas fa-plus mr-1"></i> เพิ่มหัวข้อย่อย</button>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="addConfigItem('main')" class="btn-school text-white px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold inline-flex items-center gap-1.5">
+                        <i class="fas fa-plus"></i> เพิ่มหัวข้อหลัก
+                    </button>
+                    <button onclick="addConfigItem('sub')" class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold inline-flex items-center gap-1.5 transition">
+                        <i class="fas fa-plus"></i> เพิ่มหัวข้อย่อย
+                    </button>
                 </div>
 
                 <div id="config-container" class="space-y-3">
@@ -199,27 +239,31 @@
                 </div>
             </div>
 
-            <div id="criteria-editor-view" class="mt-8 border-t border-blue-100 pt-6">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-bold text-school">เกณฑ์การแปลผล (ระบบคำนวณร้อยละอัตโนมัติ)</h3>
-                    <div class="flex space-x-2">
-                        <button onclick="addCriteriaItem()" class="bg-blue-500 text-white px-3 py-1.5 rounded hover:bg-blue-600 text-sm"><i class="fas fa-plus mr-1"></i> เพิ่มเกณฑ์ใหม่</button>
-                        <button onclick="saveCriteriaConfig()" class="bg-school text-white px-3 py-1.5 rounded hover:bg-school-dark text-sm"><i class="fas fa-save mr-1"></i> บันทึกเกณฑ์</button>
+            <div id="criteria-editor-view" class="border-t border-slate-200 pt-6 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <h3 class="text-base md:text-lg font-bold text-slate-800">เกณฑ์การแปลผล (ระบบคำนวณร้อยละอัตโนมัติ)</h3>
+                    <div class="flex gap-2">
+                        <button onclick="addCriteriaItem()" class="bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold transition inline-flex items-center gap-1.5">
+                            <i class="fas fa-plus"></i> เพิ่มเกณฑ์ใหม่
+                        </button>
+                        <button onclick="saveCriteriaConfig()" class="btn-school text-white px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold transition inline-flex items-center gap-1.5">
+                            <i class="fas fa-save"></i> บันทึกเกณฑ์
+                        </button>
                     </div>
                 </div>
-                
-                <div class="overflow-x-auto rounded-lg border border-blue-100 shadow-sm">
-                    <table class="min-w-full divide-y divide-blue-200">
-                        <thead class="bg-school text-white">
+
+                <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e3a8a] text-white">
                             <tr>
-                                <th class="px-4 py-2 text-left text-xs font-semibold">ชื่อเกณฑ์</th>
-                                <th class="px-4 py-2 text-center text-xs font-semibold w-24">ต่ำสุด (%)</th>
-                                <th class="px-4 py-2 text-center text-xs font-semibold w-24">สูงสุด (%)</th>
-                                <th class="px-4 py-2 text-left text-xs font-semibold w-32">สีประจำเกณฑ์</th>
-                                <th class="px-4 py-2 text-center text-xs font-semibold w-20">จัดการ</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">ชื่อเกณฑ์</th>
+                                <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider w-24">ต่ำสุด (%)</th>
+                                <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider w-24">สูงสุด (%)</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider w-32">สีประจำเกณฑ์</th>
+                                <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider w-20">จัดการ</th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-blue-50" id="criteria-table-body">
+                        <tbody class="bg-white divide-y divide-slate-100" id="criteria-table-body">
                             <!-- จะถูกเรนเดอร์ด้วย JS -->
                         </tbody>
                     </table>
@@ -228,59 +272,61 @@
         </div>
 
         <!-- Tab Content: Terms -->
-        <div id="tab-content-terms" class="hidden">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold text-gray-700">จัดการภาคเรียน / ปีการศึกษา</h3>
-                <button onclick="openTermModal()" class="bg-school text-white px-4 py-2 rounded hover:bg-school-dark text-sm"><i class="fas fa-plus mr-1"></i> เพิ่มภาคเรียน</button>
+        <div id="tab-content-terms" class="hidden space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <h3 class="text-base md:text-lg font-bold text-slate-800">จัดการภาคเรียน / ปีการศึกษา</h3>
+                <button onclick="openTermModal()" class="btn-school text-white px-4 py-2 rounded-xl text-xs md:text-sm font-semibold shadow-sm inline-flex items-center gap-1.5">
+                    <i class="fas fa-plus"></i> เพิ่มภาคเรียน
+                </button>
             </div>
-            <div class="overflow-x-auto rounded-lg border border-blue-100 shadow-sm mb-6">
-                <table class="min-w-full divide-y divide-blue-200">
-                    <thead class="bg-school text-white">
+            <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead class="bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e3a8a] text-white">
                         <tr>
-                            <th class="px-6 py-4 text-center text-xs font-semibold uppercase">ปีการศึกษา</th>
-                            <th class="px-6 py-4 text-center text-xs font-semibold uppercase">ภาคเรียน</th>
-                            <th class="px-6 py-4 text-center text-xs font-semibold uppercase">สถานะ (ใช้งานปัจจุบัน)</th>
-                            <th class="px-6 py-4 text-center text-xs font-semibold uppercase">จัดการ</th>
+                            <th class="px-5 py-3.5 text-center text-xs font-semibold uppercase tracking-wider">ปีการศึกษา</th>
+                            <th class="px-5 py-3.5 text-center text-xs font-semibold uppercase tracking-wider">ภาคเรียน</th>
+                            <th class="px-5 py-3.5 text-center text-xs font-semibold uppercase tracking-wider">สถานะ (ใช้งานปัจจุบัน)</th>
+                            <th class="px-5 py-3.5 text-center text-xs font-semibold uppercase tracking-wider">จัดการ</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white divide-y divide-blue-50 text-center" id="terms-table-body">
-                        <tr><td colspan="4" class="py-4 text-gray-500">กำลังโหลด...</td></tr>
+                    <tbody class="bg-white divide-y divide-slate-100 text-center" id="terms-table-body">
+                        <tr><td colspan="4" class="py-6 text-slate-400 text-sm">กำลังโหลด...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
-
     </div>
 </div>
 
 <!-- Modal เพิ่มภาคเรียน -->
-<div id="term-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 hidden">
-    <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
-        <div class="flex justify-between items-center p-4 border-b border-blue-100">
-            <h3 class="text-lg font-bold text-school"><i class="fas fa-calendar-plus mr-2"></i>เพิ่มภาคเรียนใหม่</h3>
-            <button onclick="closeTermModal()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button>
+<div id="term-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-[2px] hidden p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-200">
+        <div class="bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e3a8a] text-white px-5 py-4 flex justify-between items-center">
+            <h3 class="text-base font-bold flex items-center gap-2"><i class="fas fa-calendar-plus text-sky-300"></i> เพิ่มภาคเรียนใหม่</h3>
+            <button onclick="closeTermModal()" class="text-white/75 hover:text-white transition"><i class="fas fa-times text-lg"></i></button>
         </div>
-        <div class="p-4">
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 mb-1">ปีการศึกษา (เช่น 2567)</label>
-                <input type="text" id="term_year_input" class="w-full border-gray-300 rounded-md shadow-sm border p-2 focus:ring-school focus:border-school outline-none">
+        <div class="p-5 space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">ปีการศึกษา (เช่น 2569)</label>
+                <input type="text" id="term_year_input"
+                    class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none">
             </div>
-            <div class="mb-4">
-                <label class="block text-sm font-medium text-gray-700 mb-1">ภาคเรียน</label>
-                <select id="term_input" class="w-full border-gray-300 rounded-md shadow-sm border p-2 focus:ring-school focus:border-school outline-none bg-white">
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">ภาคเรียน</label>
+                <select id="term_input"
+                    class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none">
                     <option value="1">ภาคเรียนที่ 1</option>
                     <option value="2">ภาคเรียนที่ 2</option>
                 </select>
             </div>
-            <div class="mb-6 flex items-center">
-                <input type="checkbox" id="term_is_active_input" class="rounded border-gray-300 text-school shadow-sm focus:ring-school mr-2 w-4 h-4">
-                <label class="text-sm text-gray-700" for="term_is_active_input">ตั้งให้เป็นภาคเรียนปัจจุบันทันที</label>
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2.5">
+                <input type="checkbox" id="term_is_active_input" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4 cursor-pointer">
+                <label class="text-sm font-medium text-slate-700 cursor-pointer select-none" for="term_is_active_input">ตั้งให้เป็นภาคเรียนปัจจุบันทันที</label>
             </div>
-            <div class="flex justify-end space-x-2 border-t pt-4">
-                <button onclick="closeTermModal()" class="px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50 transition">ยกเลิก</button>
-                <button onclick="saveNewTerm()" class="btn-school px-4 py-2 rounded shadow transition">บันทึกข้อมูล</button>
+            <div class="flex justify-end gap-2 border-t border-slate-100 pt-4">
+                <button onclick="closeTermModal()" class="px-4 py-2 border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">ยกเลิก</button>
+                <button onclick="saveNewTerm()" class="btn-school px-5 py-2 rounded-xl text-sm font-semibold shadow-sm transition">บันทึกข้อมูล</button>
             </div>
         </div>
     </div>
 </div>
-<!-- ==================== 3. บันทึกการนิเทศ (Form) ==================== -->

@@ -1,256 +1,262 @@
 <!-- User Modal -->
 <div id="userModal" class="fixed z-50 inset-0 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="hideUserModal()"></div>
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                <form id="userForm" onsubmit="saveUser(event)">
-                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                        <div class="sm:flex sm:items-start">
-                            <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 sm:mx-0 sm:h-10 sm:w-10">
-                                <i class="fas fa-user text-blue-600"></i>
-                            </div>
-                            <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
-                                <h3 class="text-lg leading-6 font-medium text-gray-900" id="userModalTitle">เพิ่มผู้ใช้งาน</h3>
-                                <div class="mt-4 space-y-4">
-                                    <input type="hidden" id="userId">
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">Username</label>
-                                        <input type="text" id="userUsername" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-school focus:border-school">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">ชื่อ-นามสกุล (ตรงกับชื่อครู)</label>
-                                        <input type="text" id="userDisplayName" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-school focus:border-school">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">ตำแหน่ง</label>
-                                        <input type="text" id="userPosition" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-school focus:border-school">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">วิทยฐานะ</label>
-                                        <input type="text" id="userAcademicStanding" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-school focus:border-school">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">กลุ่มสาระ</label>
-                                        <input type="text" id="userDepartment" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-school focus:border-school">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">Email</label>
-                                        <input type="email" id="userEmail" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-school focus:border-school">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">Password <span class="text-xs text-gray-400">(เว้นว่างไว้ถ้าไม่ต้องการเปลี่ยน)</span></label>
-                                        <input type="password" id="userPassword" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-school focus:border-school">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">ระดับสิทธิ์ (Role)</label>
-                                        <select id="userRole" required onchange="toggleTemplateDropdown()" class="mt-1 block w-full border bg-white border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-school focus:border-school">
-                                            <option value="teacher">ครูผู้สอน (Teacher)</option>
-                                            <option value="observer">ผู้นิเทศ (Observer)</option>
-                                            <option value="deputy_director">รองผู้อำนวยการ (Deputy Director)</option>
-                                            <option value="director">ผู้อำนวยการ (Director)</option>
-                                            <option value="admin">ผู้ดูแลระบบ (Admin)</option>
-                                        </select>
-                                    </div>
-                                    <div id="templateContainer">
-                                        <label class="block text-sm font-medium text-gray-700">รูปแบบแบบประเมิน</label>
-                                        <select id="userTemplate" class="mt-1 block w-full border bg-white border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-school focus:border-school">
-                                            <option value="">-- ค่าเริ่มต้น --</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                        <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-school text-base font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-school sm:ml-3 sm:w-auto sm:text-sm">บันทึก</button>
-                        <button type="button" onclick="hideUserModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">ยกเลิก</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Change Password Modal -->
-    <div id="changePasswordModal" class="fixed z-50 inset-0 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="hideChangePasswordModal()"></div>
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                <form id="changePasswordForm" onsubmit="changePassword(event)">
-                    <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                        <div class="sm:flex sm:items-start">
-                            <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-yellow-100 sm:mx-0 sm:h-10 sm:w-10">
-                                <i class="fas fa-key text-yellow-600"></i>
-                            </div>
-                            <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
-                                <h3 class="text-lg leading-6 font-medium text-gray-900">เปลี่ยนรหัสผ่าน</h3>
-                                <div class="mt-4 space-y-4">
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">รหัสผ่านเดิม</label>
-                                        <input type="password" id="oldPassword" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-yellow-500 focus:border-yellow-500">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">รหัสผ่านใหม่</label>
-                                        <input type="password" id="newPassword" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-yellow-500 focus:border-yellow-500">
-                                    </div>
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700">ยืนยันรหัสผ่านใหม่</label>
-                                        <input type="password" id="confirmPassword" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-yellow-500 focus:border-yellow-500">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                        <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-yellow-500 text-base font-medium text-white hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 sm:ml-3 sm:w-auto sm:text-sm">ยืนยัน</button>
-                        <button type="button" onclick="hideChangePasswordModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">ยกเลิก</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Director Signature & Comment Modal -->
-    <div id="directorSignModal" class="fixed z-50 inset-0 hidden overflow-y-auto" aria-labelledby="director-modal-title" role="dialog" aria-modal="true">
-        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div class="fixed inset-0 bg-gray-600 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="hideDirectorSignModal()"></div>
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-            <div class="inline-block align-bottom bg-white rounded-xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                <form id="directorSignForm" onsubmit="saveDirectorSign(event)">
-                    <div class="bg-gradient-to-r from-purple-700 to-indigo-700 px-5 py-4 flex items-center justify-between">
-                        <h3 class="text-lg font-bold text-white flex items-center gap-2" id="director-modal-title">
-                            <i class="fas fa-signature"></i> ความคิดเห็นและลงนามผู้บริหาร
-                        </h3>
-                        <button type="button" onclick="hideDirectorSignModal()" class="text-white/80 hover:text-white transition">
-                            <i class="fas fa-times text-lg"></i>
-                        </button>
-                    </div>
-                    <div class="bg-white px-5 pt-4 pb-5 space-y-4">
-                        <input type="hidden" id="directorSignReportId">
-                        <div class="bg-purple-50 border border-purple-100 rounded-lg p-3 text-sm text-gray-700">
-                            <div><span class="font-semibold text-purple-900">ครูผู้รับการนิเทศ:</span> <span id="directorSignTeacherName">-</span></div>
-                            <div class="text-xs text-gray-600 mt-0.5"><span class="font-semibold">วิชา:</span> <span id="directorSignSubject">-</span> | <span class="font-semibold">วันที่:</span> <span id="directorSignDate">-</span></div>
-                        </div>
-
-                        <div class="flex items-center gap-2.5 bg-blue-50/70 border border-blue-100 rounded-lg px-3 py-2.5">
-                            <input type="checkbox" id="directorAckCheckbox" class="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 cursor-pointer">
-                            <label for="directorAckCheckbox" class="text-sm font-bold text-gray-800 cursor-pointer select-none">รับทราบผลการนิเทศการสอน</label>
-                        </div>
-
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] transition-opacity" aria-hidden="true" onclick="hideUserModal()"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl border border-slate-200 transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <form id="userForm" onsubmit="saveUser(event)">
+                <div class="bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e3a8a] px-5 py-4 flex items-center justify-between">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2" id="userModalTitle">
+                        <i class="fas fa-user text-sky-300"></i> เพิ่มผู้ใช้งาน
+                    </h3>
+                    <button type="button" onclick="hideUserModal()" class="text-white/75 hover:text-white transition">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+                <div class="bg-white px-5 pt-4 pb-5 space-y-3.5">
+                    <input type="hidden" id="userId">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
-                            <label for="directorSignerRoleSelect" class="block text-sm font-semibold text-gray-700 mb-1">ผู้ลงนาม</label>
-                            <select id="directorSignerRoleSelect" onchange="onDirectorSignerRoleChange()" class="w-full border border-gray-300 bg-white rounded-lg shadow-sm py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
-                                <option value="deputy_director">รองผู้อำนวยการฝ่ายวิชาการ</option>
-                                <option value="director">ผู้อำนวยการโรงเรียน</option>
-                            </select>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+                            <input type="text" id="userUsername" required class="block w-full border border-slate-200 rounded-xl py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
                         </div>
-
                         <div>
-                            <label for="directorCommentInput" class="block text-sm font-semibold text-gray-700 mb-1">ความคิดเห็นของผู้บริหาร</label>
-                            <textarea id="directorCommentInput" rows="3" placeholder="ระบุข้อเสนอแนะหรือความคิดเห็นเพิ่มเติมของผู้บริหาร..."
-                                class="w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"></textarea>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ-นามสกุล (ตรงกับชื่อครู)</label>
+                            <input type="text" id="userDisplayName" class="block w-full border border-slate-200 rounded-xl py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
                         </div>
-
-                        <div class="text-center bg-blue-50/70 py-3.5 px-3 rounded-xl border border-blue-100">
-                            <label class="block text-sm font-bold text-school mb-2">
-                                <i class="fas fa-pen-nib mr-1"></i> ลายเซ็นผู้บริหาร
-                            </label>
-                            <div class="canvas-container relative mx-auto shadow-sm overflow-hidden" style="width: 300px; height: 150px;">
-                                <canvas id="padDirectorModal" width="300" height="150" class="cursor-crosshair"></canvas>
-                                <img id="padDirectorModalPreview" src="" alt="ลายเซ็นผู้บริหาร" referrerpolicy="no-referrer"
-                                    class="hidden absolute inset-0 w-full h-full object-contain p-1.5 pointer-events-none bg-white">
-                            </div>
-                            <input type="file" id="uploadSignDirectorModal" accept="image/png, image/jpeg, image/webp" class="hidden"
-                                onchange="handleSignatureUpload(this, 'directorModal')">
-                            <div class="flex flex-wrap items-center justify-center gap-2 mt-2.5">
-                                <button type="button" onclick="document.getElementById('uploadSignDirectorModal').click()"
-                                    class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 bg-white border border-blue-200 hover:bg-blue-100 px-3 py-1.5 rounded-lg shadow-sm transition">
-                                    <i class="fas fa-upload"></i> อัปโหลดลายเซ็น
-                                </button>
-                                <button type="button" onclick="useSavedDirectorSignature('director')"
-                                    class="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 bg-white border border-purple-200 hover:bg-purple-50 px-3 py-1.5 rounded-lg shadow-sm transition">
-                                    <i class="fas fa-stamp"></i> ใช้ลายเซ็น ผอ.
-                                </button>
-                                <button type="button" onclick="useSavedDirectorSignature('deputy_director')"
-                                    class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 bg-white border border-indigo-200 hover:bg-indigo-50 px-3 py-1.5 rounded-lg shadow-sm transition">
-                                    <i class="fas fa-stamp"></i> ใช้ลายเซ็น รอง ผอ.
-                                </button>
-                                <button type="button" onclick="clearSignature('directorModal')"
-                                    class="inline-flex items-center gap-1 text-xs font-semibold text-red-500 bg-white border border-red-200 hover:bg-red-50 px-3 py-1.5 rounded-lg shadow-sm transition">
-                                    <i class="fas fa-eraser"></i> ล้างลายเซ็น
-                                </button>
-                            </div>
-                            <p class="text-[11px] text-gray-500 mt-1.5">วาดลายเซ็นในกรอบ, อัปโหลดไฟล์รูปภาพ หรือกดใช้ลายเซ็นที่บันทึกไว้ในตั้งค่าระบบ</p>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">ตำแหน่ง</label>
+                            <input type="text" id="userPosition" class="block w-full border border-slate-200 rounded-xl py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">วิทยฐานะ</label>
+                            <input type="text" id="userAcademicStanding" class="block w-full border border-slate-200 rounded-xl py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">กลุ่มสาระ</label>
+                            <input type="text" id="userDepartment" class="block w-full border border-slate-200 rounded-xl py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+                            <input type="email" id="userEmail" class="block w-full border border-slate-200 rounded-xl py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
                         </div>
                     </div>
-                    <div class="bg-gray-50 px-5 py-3 sm:flex sm:flex-row-reverse gap-2">
-                        <button type="submit" class="w-full inline-flex justify-center items-center gap-1.5 rounded-lg border border-transparent shadow-sm px-5 py-2 bg-purple-700 text-sm font-bold text-white hover:bg-purple-800 focus:outline-none sm:w-auto transition">
-                            <i class="fas fa-save"></i> บันทึกการลงนาม
-                        </button>
-                        <button type="button" onclick="hideDirectorSignModal()" class="mt-2 sm:mt-0 w-full inline-flex justify-center rounded-lg border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto transition">
-                            ยกเลิก
-                        </button>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Password <span class="text-slate-400 font-normal">(เว้นว่างไว้ถ้าไม่ต้องการเปลี่ยน)</span></label>
+                        <input type="password" id="userPassword" class="block w-full border border-slate-200 rounded-xl py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
                     </div>
-                </form>
-            </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ระดับสิทธิ์ (Role)</label>
+                        <select id="userRole" required onchange="toggleTemplateDropdown()" class="block w-full border bg-white border-slate-200 rounded-xl py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+                            <option value="teacher">ครูผู้สอน (Teacher)</option>
+                            <option value="observer">ผู้นิเทศ (Observer)</option>
+                            <option value="deputy_director">รองผู้อำนวยการ (Deputy Director)</option>
+                            <option value="director">ผู้อำนวยการ (Director)</option>
+                            <option value="admin">ผู้ดูแลระบบ (Admin)</option>
+                        </select>
+                    </div>
+                    <div id="templateContainer">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">รูปแบบแบบประเมิน</label>
+                        <select id="userTemplate" class="block w-full border bg-white border-slate-200 rounded-xl py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+                            <option value="">-- ค่าเริ่มต้น --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-100 sm:flex sm:flex-row-reverse gap-2">
+                    <button type="submit" class="btn-school w-full inline-flex justify-center items-center gap-1.5 rounded-xl px-5 py-2 text-sm font-bold text-white shadow-sm sm:w-auto transition">
+                        <i class="fas fa-save"></i> บันทึก
+                    </button>
+                    <button type="button" onclick="hideUserModal()" class="mt-2 sm:mt-0 w-full inline-flex justify-center rounded-xl border border-slate-200 shadow-sm px-4 py-2 bg-white text-sm font-medium text-slate-600 hover:bg-slate-50 sm:w-auto transition">
+                        ยกเลิก
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
+</div>
 
-    <!-- Executive Own Signature Modal (สำหรับ ผอ. และ รอง ผอ. จัดการลายเซ็นของตนเอง) -->
-    <div id="myExecutiveSignatureModal" class="fixed z-50 inset-0 hidden overflow-y-auto" aria-labelledby="exec-sig-modal-title" role="dialog" aria-modal="true">
-        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div class="fixed inset-0 bg-gray-600 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="hideMyExecutiveSignatureModal()"></div>
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-            <div class="inline-block align-bottom bg-white rounded-xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full">
-                <form id="myExecutiveSignatureForm" onsubmit="saveMyExecutiveSignature(event)">
-                    <div class="bg-gradient-to-r from-indigo-700 to-purple-700 px-5 py-4 flex items-center justify-between">
-                        <h3 class="text-base font-bold text-white flex items-center gap-2" id="exec-sig-modal-title">
-                            <i class="fas fa-pen-nib"></i> จัดการลายเซ็นผู้บริหาร
-                        </h3>
-                        <button type="button" onclick="hideMyExecutiveSignatureModal()" class="text-white/80 hover:text-white transition">
-                            <i class="fas fa-times text-lg"></i>
-                        </button>
+<!-- Change Password Modal -->
+<div id="changePasswordModal" class="fixed z-50 inset-0 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] transition-opacity" aria-hidden="true" onclick="hideChangePasswordModal()"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl border border-slate-200 transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full">
+            <form id="changePasswordForm" onsubmit="changePassword(event)">
+                <div class="bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e3a8a] px-5 py-4 flex items-center justify-between">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fas fa-key text-amber-300"></i> เปลี่ยนรหัสผ่าน
+                    </h3>
+                    <button type="button" onclick="hideChangePasswordModal()" class="text-white/75 hover:text-white transition">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+                <div class="bg-white px-5 pt-4 pb-5 space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสผ่านเดิม</label>
+                        <input type="password" id="oldPassword" required class="block w-full border border-slate-200 rounded-xl py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
                     </div>
-                    <div class="bg-white px-5 pt-4 pb-5 space-y-4">
-                        <div id="myExecRoleSelectorWrap" class="hidden">
-                            <label for="myExecSignatureRole" class="block text-sm font-semibold text-gray-700 mb-1">เลือกตำแหน่งผู้บริหาร</label>
-                            <select id="myExecSignatureRole" onchange="loadMyExecutiveSignaturePreview()" class="w-full border border-gray-300 bg-white rounded-lg py-2 px-3 text-sm focus:ring-2 focus:ring-purple-500">
-                                <option value="director">ผู้อำนวยการโรงเรียน</option>
-                                <option value="deputy_director">รองผู้อำนวยการโรงเรียน</option>
-                            </select>
-                        </div>
-                        <div class="text-center bg-blue-50/70 py-4 px-3 rounded-xl border border-blue-100">
-                            <p id="myExecSignatureLabel" class="text-sm font-bold text-school mb-2">ลายเซ็นผู้อำนวยการโรงเรียน</p>
-                            <div class="canvas-container relative mx-auto shadow-sm overflow-hidden" style="width: 300px; height: 150px;">
-                                <canvas id="padMyExecSig" width="300" height="150" class="cursor-crosshair"></canvas>
-                                <img id="padMyExecSigPreview" src="" alt="ลายเซ็นผู้บริหาร" referrerpolicy="no-referrer"
-                                    class="hidden absolute inset-0 w-full h-full object-contain p-1.5 pointer-events-none bg-white">
-                            </div>
-                            <input type="file" id="uploadMyExecSig" accept="image/png, image/jpeg, image/webp" class="hidden"
-                                onchange="handleSignatureUpload(this, 'myExecSig')">
-                            <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
-                                <button type="button" onclick="document.getElementById('uploadMyExecSig').click()"
-                                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-white border border-blue-200 hover:bg-blue-100 px-3 py-1.5 rounded-lg shadow-sm transition">
-                                    <i class="fas fa-upload"></i> อัปโหลดรูปลายเซ็น
-                                </button>
-                                <button type="button" onclick="clearSignature('myExecSig')"
-                                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-500 bg-white border border-red-200 hover:bg-red-50 px-3 py-1.5 rounded-lg shadow-sm transition">
-                                    <i class="fas fa-eraser"></i> ล้าง / ลบลายเซ็น
-                                </button>
-                            </div>
-                            <p class="text-[11px] text-gray-500 mt-2">วาดลายเซ็นในกรอบ หรืออัปโหลดไฟล์ PNG พื้นหลังใส / JPG</p>
-                        </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสผ่านใหม่</label>
+                        <input type="password" id="newPassword" required class="block w-full border border-slate-200 rounded-xl py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
                     </div>
-                    <div class="bg-gray-50 px-5 py-3 sm:flex sm:flex-row-reverse gap-2">
-                        <button type="submit" class="w-full inline-flex justify-center items-center gap-1.5 rounded-lg border border-transparent shadow-sm px-5 py-2 bg-indigo-700 text-sm font-bold text-white hover:bg-indigo-800 sm:w-auto transition">
-                            <i class="fas fa-save"></i> บันทึกลายเซ็น
-                        </button>
-                        <button type="button" onclick="hideMyExecutiveSignatureModal()" class="mt-2 sm:mt-0 w-full inline-flex justify-center rounded-lg border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto transition">
-                            ยกเลิก
-                        </button>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ยืนยันรหัสผ่านใหม่</label>
+                        <input type="password" id="confirmPassword" required class="block w-full border border-slate-200 rounded-xl py-2.5 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
                     </div>
-                </form>
-            </div>
+                </div>
+                <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-100 sm:flex sm:flex-row-reverse gap-2">
+                    <button type="submit" class="btn-school w-full inline-flex justify-center items-center gap-1.5 rounded-xl px-5 py-2 text-sm font-bold text-white shadow-sm sm:w-auto transition">
+                        <i class="fas fa-check"></i> ยืนยันเปลี่ยนรหัสผ่าน
+                    </button>
+                    <button type="button" onclick="hideChangePasswordModal()" class="mt-2 sm:mt-0 w-full inline-flex justify-center rounded-xl border border-slate-200 shadow-sm px-4 py-2 bg-white text-sm font-medium text-slate-600 hover:bg-slate-50 sm:w-auto transition">
+                        ยกเลิก
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
+</div>
+
+<!-- Director Signature & Comment Modal -->
+<div id="directorSignModal" class="fixed z-50 inset-0 hidden overflow-y-auto" aria-labelledby="director-modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] transition-opacity" aria-hidden="true" onclick="hideDirectorSignModal()"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl border border-slate-200 transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+            <form id="directorSignForm" onsubmit="saveDirectorSign(event)">
+                <div class="bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e3a8a] px-5 py-4 flex items-center justify-between">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2" id="director-modal-title">
+                        <i class="fas fa-signature text-sky-300"></i> ความคิดเห็นและลงนามผู้บริหาร
+                    </h3>
+                    <button type="button" onclick="hideDirectorSignModal()" class="text-white/75 hover:text-white transition">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+                <div class="bg-white px-5 pt-4 pb-5 space-y-4">
+                    <input type="hidden" id="directorSignReportId">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm text-slate-700">
+                        <div><span class="font-bold text-slate-900">ครูผู้รับการนิเทศ:</span> <span id="directorSignTeacherName">-</span></div>
+                        <div class="text-xs text-slate-500 mt-0.5"><span class="font-semibold">วิชา:</span> <span id="directorSignSubject">-</span> | <span class="font-semibold">วันที่:</span> <span id="directorSignDate">-</span></div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 bg-blue-50/70 border border-blue-200/80 rounded-xl px-3.5 py-2.5">
+                        <input type="checkbox" id="directorAckCheckbox" class="w-4 h-4 rounded text-blue-700 focus:ring-blue-600 cursor-pointer">
+                        <label for="directorAckCheckbox" class="text-sm font-bold text-slate-800 cursor-pointer select-none">รับทราบผลการนิเทศการสอน</label>
+                    </div>
+
+                    <div>
+                        <label for="directorSignerRoleSelect" class="block text-xs font-semibold text-slate-600 mb-1">ผู้ลงนาม</label>
+                        <select id="directorSignerRoleSelect" onchange="onDirectorSignerRoleChange()" class="w-full border border-slate-200 bg-white rounded-xl py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
+                            <option value="deputy_director">รองผู้อำนวยการฝ่ายวิชาการ</option>
+                            <option value="director">ผู้อำนวยการโรงเรียน</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="directorCommentInput" class="block text-xs font-semibold text-slate-600 mb-1">ความคิดเห็นของผู้บริหาร</label>
+                        <textarea id="directorCommentInput" rows="3" placeholder="ระบุข้อเสนอแนะหรือความคิดเห็นเพิ่มเติมของผู้บริหาร..."
+                            class="w-full border border-slate-200 rounded-xl py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"></textarea>
+                    </div>
+
+                    <div class="text-center bg-slate-50/80 py-3.5 px-3 rounded-xl border border-slate-200/90">
+                        <label class="block text-sm font-bold text-slate-800 mb-2">
+                            <i class="fas fa-pen-nib text-blue-700 mr-1"></i> ลายเซ็นผู้บริหาร
+                        </label>
+                        <div class="canvas-container relative mx-auto shadow-sm overflow-hidden" style="width: 300px; height: 150px;">
+                            <canvas id="padDirectorModal" width="300" height="150" class="cursor-crosshair"></canvas>
+                            <img id="padDirectorModalPreview" src="" alt="ลายเซ็นผู้บริหาร" referrerpolicy="no-referrer"
+                                class="hidden absolute inset-0 w-full h-full object-contain p-1.5 pointer-events-none bg-white">
+                        </div>
+                        <input type="file" id="uploadSignDirectorModal" accept="image/png, image/jpeg, image/webp" class="hidden"
+                            onchange="handleSignatureUpload(this, 'directorModal')">
+                        <div class="flex flex-wrap items-center justify-center gap-2 mt-2.5">
+                            <button type="button" onclick="document.getElementById('uploadSignDirectorModal').click()"
+                                class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 bg-white border border-blue-200 hover:bg-blue-50 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                <i class="fas fa-upload"></i> อัปโหลดลายเซ็น
+                            </button>
+                            <button type="button" onclick="useSavedDirectorSignature('director')"
+                                class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 bg-white border border-indigo-200 hover:bg-indigo-50 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                <i class="fas fa-stamp"></i> ใช้ลายเซ็น ผอ.
+                            </button>
+                            <button type="button" onclick="useSavedDirectorSignature('deputy_director')"
+                                class="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 bg-white border border-sky-200 hover:bg-sky-50 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                <i class="fas fa-stamp"></i> ใช้ลายเซ็น รอง ผอ.
+                            </button>
+                            <button type="button" onclick="clearSignature('directorModal')"
+                                class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 bg-white border border-rose-200 hover:bg-rose-50 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                <i class="fas fa-eraser"></i> ล้างลายเซ็น
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5">วาดลายเซ็นในกรอบ, อัปโหลดไฟล์รูปภาพ หรือกดใช้ลายเซ็นที่บันทึกไว้ในตั้งค่าระบบ</p>
+                    </div>
+                </div>
+                <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-100 sm:flex sm:flex-row-reverse gap-2">
+                    <button type="submit" class="btn-school w-full inline-flex justify-center items-center gap-1.5 rounded-xl px-5 py-2 text-sm font-bold text-white shadow-sm sm:w-auto transition">
+                        <i class="fas fa-save"></i> บันทึกการลงนาม
+                    </button>
+                    <button type="button" onclick="hideDirectorSignModal()" class="mt-2 sm:mt-0 w-full inline-flex justify-center rounded-xl border border-slate-200 shadow-sm px-4 py-2 bg-white text-sm font-medium text-slate-600 hover:bg-slate-50 sm:w-auto transition">
+                        ยกเลิก
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Executive Own Signature Modal (สำหรับ ผอ. และ รอง ผอ. จัดการลายเซ็นของตนเอง) -->
+<div id="myExecutiveSignatureModal" class="fixed z-50 inset-0 hidden overflow-y-auto" aria-labelledby="exec-sig-modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] transition-opacity" aria-hidden="true" onclick="hideMyExecutiveSignatureModal()"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl border border-slate-200 transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full">
+            <form id="myExecutiveSignatureForm" onsubmit="saveMyExecutiveSignature(event)">
+                <div class="bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e3a8a] px-5 py-4 flex items-center justify-between">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2" id="exec-sig-modal-title">
+                        <i class="fas fa-pen-nib text-sky-300"></i> จัดการลายเซ็นผู้บริหาร
+                    </h3>
+                    <button type="button" onclick="hideMyExecutiveSignatureModal()" class="text-white/75 hover:text-white transition">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+                <div class="bg-white px-5 pt-4 pb-5 space-y-4">
+                    <div id="myExecRoleSelectorWrap" class="hidden">
+                        <label for="myExecSignatureRole" class="block text-xs font-semibold text-slate-600 mb-1">เลือกตำแหน่งผู้บริหาร</label>
+                        <select id="myExecSignatureRole" onchange="loadMyExecutiveSignaturePreview()" class="w-full border border-slate-200 bg-white rounded-xl py-2 px-3 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 outline-none">
+                            <option value="director">ผู้อำนวยการโรงเรียน</option>
+                            <option value="deputy_director">รองผู้อำนวยการโรงเรียน</option>
+                        </select>
+                    </div>
+                    <div class="text-center bg-slate-50/80 py-4 px-3 rounded-xl border border-slate-200/90">
+                        <p id="myExecSignatureLabel" class="text-sm font-bold text-slate-800 mb-2">ลายเซ็นผู้อำนวยการโรงเรียน</p>
+                        <div class="canvas-container relative mx-auto shadow-sm overflow-hidden" style="width: 300px; height: 150px;">
+                            <canvas id="padMyExecSig" width="300" height="150" class="cursor-crosshair"></canvas>
+                            <img id="padMyExecSigPreview" src="" alt="ลายเซ็นผู้บริหาร" referrerpolicy="no-referrer"
+                                class="hidden absolute inset-0 w-full h-full object-contain p-1.5 pointer-events-none bg-white">
+                        </div>
+                        <input type="file" id="uploadMyExecSig" accept="image/png, image/jpeg, image/webp" class="hidden"
+                            onchange="handleSignatureUpload(this, 'myExecSig')">
+                        <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
+                            <button type="button" onclick="document.getElementById('uploadMyExecSig').click()"
+                                class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-white border border-blue-200 hover:bg-blue-50 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                <i class="fas fa-upload"></i> อัปโหลดรูปลายเซ็น
+                            </button>
+                            <button type="button" onclick="clearSignature('myExecSig')"
+                                class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 bg-white border border-rose-200 hover:bg-rose-50 px-3 py-1.5 rounded-lg shadow-sm transition">
+                                <i class="fas fa-eraser"></i> ล้าง / ลบลายเซ็น
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-2">วาดลายเซ็นในกรอบ หรืออัปโหลดไฟล์ PNG พื้นหลังใส / JPG</p>
+                    </div>
+                </div>
+                <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-100 sm:flex sm:flex-row-reverse gap-2">
+                    <button type="submit" class="btn-school w-full inline-flex justify-center items-center gap-1.5 rounded-xl px-5 py-2 text-sm font-bold text-white shadow-sm sm:w-auto transition">
+                        <i class="fas fa-save"></i> บันทึกลายเซ็น
+                    </button>
+                    <button type="button" onclick="hideMyExecutiveSignatureModal()" class="mt-2 sm:mt-0 w-full inline-flex justify-center rounded-xl border border-slate-200 shadow-sm px-4 py-2 bg-white text-sm font-medium text-slate-600 hover:bg-slate-50 sm:w-auto transition">
+                        ยกเลิก
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,14 +1,14 @@
 <div id="view-report" class="view-section view-hidden">
-    <div class="bg-white rounded-2xl shadow-lg p-5 md:p-6 border border-blue-100/80 space-y-5">
+    <div class="bg-white rounded-2xl shadow-sm p-5 md:p-6 border border-slate-200/90 space-y-5">
         <!-- Header & Actions -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#172554] to-[#2563eb] text-white flex items-center justify-center shadow-md shrink-0">
                     <i class="fas fa-file-alt text-lg"></i>
                 </div>
                 <div>
-                    <h2 class="text-xl md:text-2xl font-bold text-gray-800 leading-tight">ทะเบียนข้อมูลการนิเทศ</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">ตรวจสอบ พิมพ์รายงาน PDF และลงนามรับทราบผลการนิเทศ</p>
+                    <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 leading-tight">ทะเบียนข้อมูลการนิเทศ</h2>
+                    <p class="text-xs md:text-sm text-slate-500 mt-0.5">ตรวจสอบ พิมพ์รายงาน PDF และลงนามรับทราบผลการนิเทศ</p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -85,7 +85,7 @@
         <!-- Table -->
         <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
             <table class="min-w-full divide-y divide-slate-200" id="reportTable">
-                <thead class="bg-gradient-to-r from-[#1e3a8a] to-[#1d4ed8] text-white">
+                <thead class="bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e3a8a] text-white">
                     <tr>
                         <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">วันที่นิเทศ</th>
                         <th class="px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">ครูผู้รับการนิเทศ</th>
